@@ -11,9 +11,11 @@ final class TunerEngine {
     private var logics: [String: TunerLogic] = [:]
     private var displays: [String: TunerDisplay] = [:]
     private var activePageID: String?
-    private var wantsRunning = false
+    /// Page whose selected string is sounding as a reference tone, if any. Pitch detection pauses meanwhile.
+    private(set) var tonePageID: String?
 
     @ObservationIgnored private let capture = AudioCaptureService()
+    @ObservationIgnored private let tonePlayer = ReferenceTonePlayer()
     @ObservationIgnored private let haptic = UIImpactFeedbackGenerator(style: .light)
     @ObservationIgnored private var lastSignal: ContinuousClock.Instant?
     @ObservationIgnored private var lastPublish: ContinuousClock.Instant = .now - .seconds(1)
@@ -50,11 +52,13 @@ final class TunerEngine {
                 displays[page.id] = logic.idleDisplay
             }
         }
+        if let tonePageID, logics[tonePageID] == nil { stopTone() }
         if let activePageID, logics[activePageID] == nil { setActive(pageID: nil) }
     }
 
     /// The page now on screen, or nil for the Add page (the microphone is released there).
     func setActive(pageID: String?) {
+        if pageID != tonePageID { stopTone() }
         activePageID = pageID
         lastSignal = nil
         guard let pageID, let logic = logics[pageID] else {
@@ -77,13 +81,33 @@ final class TunerEngine {
         logics[pageID] = logic
     }
 
-    /// Tapping a string locks the page to it (Manual).
+    /// Tapping a string locks the page to it (Manual). A sounding reference tone follows the new string.
     func tapString(_ index: Int, for pageID: String) {
         guard var logic = logics[pageID] else { return }
         logic.setMode(.manual)
         logic.selectString(index)
         displays[pageID] = logic.update(frequency: nil)
         logics[pageID] = logic
+        if tonePageID == pageID { tonePlayer.play(frequency: logic.frequency(ofString: index)) }
+    }
+
+    // MARK: Reference tone
+
+    func isTonePlaying(for pageID: String) -> Bool { tonePageID == pageID }
+
+    /// Starts or stops the reference tone for the page's selected string.
+    func toggleTone(for pageID: String) {
+        if tonePageID == pageID { return stopTone() }
+        guard let logic = logics[pageID] else { return }
+        tonePageID = pageID
+        displays[pageID] = logic.idleDisplay
+        tonePlayer.play(frequency: logic.frequency(ofString: logic.selectedIndex))
+    }
+
+    func stopTone() {
+        guard tonePageID != nil else { return }
+        tonePageID = nil
+        tonePlayer.stop()
     }
 
     // MARK: Capture
@@ -100,10 +124,13 @@ final class TunerEngine {
         Task { await capture.start() }
     }
 
-    func stop() { capture.stop() }
+    func stop() {
+        stopTone()
+        capture.stop()
+    }
 
     private func receive(frequency: Double?) {
-        guard let id = activePageID, var logic = logics[id] else { return }
+        guard let id = activePageID, tonePageID == nil, var logic = logics[id] else { return }
         let now = ContinuousClock.now
         if let frequency {
             lastSignal = now

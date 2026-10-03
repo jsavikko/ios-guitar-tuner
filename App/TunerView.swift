@@ -148,16 +148,23 @@ struct TunerView: View {
             }
             .overlay(RoundedRectangle(cornerRadius: Metrics.radiusSmall).stroke(Color.tunerInk, lineWidth: 1))
             .clipShape(RoundedRectangle(cornerRadius: Metrics.radiusSmall))
-            // Reference tone lands in milestone 4.
-            Label("Ref. tone", systemImage: "play").font(TunerFont.button).tracking(0.3)
-                .padding(.horizontal, 16).frame(height: 44)
-                .overlay(RoundedRectangle(cornerRadius: Metrics.radiusSmall).stroke(Color.tunerInk, lineWidth: 1))
-                .opacity(0.35)
-                .accessibilityLabel("Play reference tone")
-                .accessibilityAddTraits(.isButton)
-                .accessibilityHint("Not available yet")
+            toneButton
         }
         .frame(height: 44)
+    }
+
+    private var toneButton: some View {
+        let playing = engine.isTonePlaying(for: page.id)
+        return Button { engine.toggleTone(for: page.id) } label: {
+            Label(playing ? "Stop" : "Ref. tone", systemImage: playing ? "stop.fill" : "play")
+                .font(TunerFont.button).tracking(0.3)
+                .padding(.horizontal, 16).frame(height: 44)
+                .foregroundStyle(playing ? Color.tunerBackground : Color.tunerInk)
+                .background(RoundedRectangle(cornerRadius: Metrics.radiusSmall).fill(playing ? Color.tunerInk : Color.clear))
+                .overlay(RoundedRectangle(cornerRadius: Metrics.radiusSmall).stroke(Color.tunerInk, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(playing ? "Stop reference tone" : "Play reference tone")
     }
 
     private func segment(_ title: String, _ mode: StringMode) -> some View {
