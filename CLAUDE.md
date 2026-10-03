@@ -13,15 +13,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Milestone 1 (pitch engine) in progress. `PitchEngine` is a Swift package at the repo root (`Sources/PitchEngine`, `Tests/PitchEngineTests`); `App/` is a thin harness app whose Xcode project is generated from `project.yml` (not committed).
+Milestones 1–3 are implemented. Milestone 4 (polish: dark mode, accessibility pass, reference tones, settings incl. A4 reference, App Store assets, TestFlight) is next.
 
-**Open M1 gate item:** real pluck recordings + on-device test not yet done (fixtures are synthetic). Remind the user at the end of M2 and before M3.
+Layout:
+- `Sources/PitchEngine`: pitch maths, MPM detector, tracker, ring buffer, `AudioCaptureService` (Swift package).
+- `Sources/TunerCore`: `TunerLogic` state machine, copy/formatting, `Instrument`/`Tuning`, bundled `Resources/library.json`, derived `TunerPages`, SwiftData `InstrumentStore`. All unit-tested with `swift test`.
+- `App/`: SwiftUI app (`RootView` pager, `TunerView`, `TunerEngine`, library sheet, My instruments). Xcode project is generated from `project.yml` with `xcodegen` (not committed; re-run it after adding files). Manrope is bundled as a variable TTF in `App/Fonts`.
+
+**Open gate items (need a real device):** M1 real pluck recordings + on-device pitch check (fixtures are synthetic); M2 "tunes a real guitar faster than your current tuner app". Remind the user before starting M4.
 
 Commands:
 - All tests: `swift test`
 - One test: `swift test --filter PitchDetectorTests/lowEHasNoOctaveError`
-- iOS compile check of the package: `xcodebuild -scheme PitchEngine -destination 'generic/platform=iOS' build`
-- App: `xcodegen generate && xcodebuild -project GuitarTuner.xcodeproj -scheme GuitarTuner -destination 'generic/platform=iOS Simulator' build`
+- App build: `xcodegen generate && xcodebuild -project GuitarTuner.xcodeproj -scheme GuitarTuner -destination 'generic/platform=iOS Simulator' build`
+- Simulator launch args (debug): `-inMemory` fresh data each launch, `-demoHz 82.43` feed a fixed frequency instead of the mic, `-harness` raw pitch readout screen.
 
 - `docs/PLAN.md`: product scope, instrument model, audio pipeline, app structure, milestones, open questions.
 - `docs/DESIGN.md`: **source of truth for UI**: tokens, exact measurements, copy strings, behavior rules, accessibility. Where it disagrees with the PNGs in `docs/design/`, DESIGN.md wins. Use its exact copy text (e.g. hints, status labels) and values, don't approximate.

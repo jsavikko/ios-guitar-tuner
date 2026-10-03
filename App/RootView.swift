@@ -25,6 +25,7 @@ struct RootView: View {
         }
         .background(Color.tunerBackground.ignoresSafeArea())
         .sheet(isPresented: $showLibrary) { LibrarySheet(store: store) }
+        .fullScreenCover(isPresented: $showMyInstruments) { MyInstrumentsView(store: store) }
         .onAppear {
             selection = store.launchPageIndex
             engine.sync(pages: pages, referenceA4: store.settings.referenceA4)
