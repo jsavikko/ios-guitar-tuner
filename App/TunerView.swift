@@ -3,42 +3,36 @@ import SwiftUI
 import TunerCore
 
 struct TunerView: View {
-    @State private var model: TunerViewModel
-    private let pageName = "Guitar"
-    private let tuningName = "STANDARD · E A D G B E"
-    private let instruments = ["Classical (nylon)", "Steel-string", "Electric"]
+    let page: TunerPage
+    let engine: TunerEngine
+    var onMyInstruments: () -> Void = {}
 
-    init(strings: [Note]) {
-        _model = State(initialValue: TunerViewModel(strings: strings))
-    }
+    private var tuningName: String { "\(page.tuning.name.uppercased()) · \(page.tuning.letters)" }
 
     var body: some View {
-        let d = model.display
+        let d = engine.display(for: page.id) ?? TunerLogic(strings: page.tuning.strings).idleDisplay
         VStack(spacing: 14) {
             topBar
             chips
             reading(d)
             stringsSection(d)
             controls
-            Text(TunerText.modeHint(model.mode))
+            Text(TunerText.modeHint(engine.mode(for: page.id)))
                 .font(TunerFont.chip).foregroundStyle(Color.tunerTextSecondary).multilineTextAlignment(.center)
         }
         .padding(.horizontal, Metrics.sideMargin)
         .padding(.bottom, 12)
-        .background(Color.tunerBackground.ignoresSafeArea())
         .foregroundStyle(Color.tunerInk)
-        .onAppear { model.start() }
-        .onDisappear { model.stop() }
     }
 
     // MARK: Top bar
 
     private var topBar: some View {
         HStack {
-            iconButton("list.bullet", label: "My instruments")
+            iconButton("list.bullet", label: "My instruments", action: onMyInstruments)
             Spacer()
             VStack(spacing: 2) {
-                Text(pageName).font(TunerFont.title)
+                Text(page.name).font(TunerFont.title)
                 HStack(spacing: 4) {
                     Text(tuningName).font(TunerFont.tuningMenu).tracking(0.72)
                     Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
@@ -50,18 +44,18 @@ struct TunerView: View {
         }
     }
 
-    private func iconButton(_ symbol: String, label: String) -> some View {
-        // Wired up in milestone 3 (My instruments) and 4 (settings).
-        Button {} label: {
+    private func iconButton(_ symbol: String, label: String, action: @escaping () -> Void = {}) -> some View {
+        // Settings is wired up in milestone 4.
+        Button(action: action) {
             Image(systemName: symbol).font(.system(size: 20, weight: .regular)).frame(width: 44, height: 44)
         }
         .accessibilityLabel(label)
     }
 
     private var chips: some View {
-        HStack(spacing: 8) {
-            ForEach(instruments, id: \.self) { name in
-                Text(name).font(TunerFont.chip)
+        FlowLayout(spacing: 8) {
+            ForEach(page.instruments) { instrument in
+                Text(instrument.shortName).font(TunerFont.chip)
                     .padding(.horizontal, 12).frame(height: 28)
                     .background(Capsule().fill(Color.tunerSurface))
             }
@@ -110,17 +104,17 @@ struct TunerView: View {
     // MARK: Strings
 
     private func stringsSection(_ d: TunerDisplay) -> some View {
-        let strings = model.logic.strings
+        let strings = page.tuning.strings
         return VStack(spacing: 8) {
             HStack {
                 Text("STRINGS").font(TunerFont.overline).tracking(0.96)
                 Spacer()
-                Text(TunerText.tunedCount(model.tunedIndices.count, of: strings.count))
+                Text(TunerText.tunedCount(engine.tunedIndices(for: page.id).count, of: strings.count))
                     .font(TunerFont.chip).foregroundStyle(Color.tunerTextSecondary)
             }
             HStack(spacing: 8) {
                 ForEach(strings.indices, id: \.self) { i in
-                    stringButton(i, note: strings[i], selected: d.targetIndex == i, tuned: model.tunedIndices.contains(i), total: strings.count)
+                    stringButton(i, note: strings[i], selected: d.targetIndex == i, tuned: engine.tunedIndices(for: page.id).contains(i), total: strings.count)
                 }
             }
         }
@@ -128,7 +122,7 @@ struct TunerView: View {
 
     private func stringButton(_ index: Int, note: Note, selected: Bool, tuned: Bool, total: Int) -> some View {
         let number = total - index   // lowest string = highest number
-        return Button { model.tapString(index) } label: {
+        return Button { engine.tapString(index, for: page.id) } label: {
             VStack(spacing: 4) {
                 Text(note.description).font(TunerFont.stringNote)
                 Text("\(number)").font(TunerFont.stringNumber).tracking(0.33)
@@ -167,8 +161,8 @@ struct TunerView: View {
     }
 
     private func segment(_ title: String, _ mode: StringMode) -> some View {
-        let selected = model.mode == mode
-        return Button { model.setMode(mode) } label: {
+        let selected = engine.mode(for: page.id) == mode
+        return Button { engine.setMode(mode, for: page.id) } label: {
             Text(title).font(TunerFont.button).tracking(0.3)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .foregroundStyle(selected ? Color.tunerBackground : Color.tunerInk)

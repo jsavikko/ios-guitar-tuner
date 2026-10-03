@@ -1,10 +1,10 @@
-import PitchEngine
+import SwiftData
 import SwiftUI
+import TunerCore
 
 @main
 struct GuitarTunerApp: App {
-    // Milestone 2: one hard-coded Guitar page in standard tuning. Replaced by the instrument model in milestone 3.
-    private static let guitarStrings = ["E2", "A2", "D3", "G3", "B3", "E4"].compactMap(Note.init)
+    @State private var store = GuitarTunerApp.makeStore()
 
     var body: some Scene {
         WindowGroup {
@@ -12,8 +12,18 @@ struct GuitarTunerApp: App {
             if CommandLine.arguments.contains("-harness") {
                 HarnessView()
             } else {
-                TunerView(strings: Self.guitarStrings)
+                RootView(store: store)
             }
         }
+    }
+
+    private static func makeStore() -> InstrumentStore {
+        // `-inMemory` starts from a fresh library each launch (UI checks); otherwise fall back to memory if the store can't open.
+        let library = try! InstrumentLibrary.bundled()
+        let inMemory = CommandLine.arguments.contains("-inMemory")
+        if !inMemory, let container = try? InstrumentStore.makeContainer(), let store = try? InstrumentStore(container: container, library: library) {
+            return store
+        }
+        return try! InstrumentStore(container: InstrumentStore.makeContainer(inMemory: true), library: library)
     }
 }
