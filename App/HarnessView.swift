@@ -1,3 +1,4 @@
+#if DEBUG
 import PitchEngine
 import SwiftUI
 
@@ -46,3 +47,4 @@ struct HarnessView: View {
         .onDisappear { model.stop() }
     }
 }
+#endif

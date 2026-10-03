@@ -20,6 +20,8 @@ targets:
       path: App/Info.plist
       properties:
         UIAppFonts: [Manrope.ttf]
+        CFBundleDisplayName: Guitar Tuner
+        ITSAppUsesNonExemptEncryption: false
         NSMicrophoneUsageDescription: "The microphone is used to hear the string you play and show how far it is from tune."
         UILaunchScreen:
           UIColorName: tunerBackground
@@ -28,3 +30,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.futurice.guitartuner
         SWIFT_VERSION: "6.0"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
