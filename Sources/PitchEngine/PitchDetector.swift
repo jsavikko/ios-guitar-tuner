@@ -14,6 +14,9 @@ public final class PitchDetector {
     public let windowSize: Int
     /// Fraction of the highest NSDF peak a candidate must reach (MPM's "k"). Lower values favour the first peak over the tallest.
     public var peakThreshold: Double = 0.9
+    /// Re-measure the fundamental partial with a narrowband DFT after MPM picks the period. Real strings are slightly
+    /// inharmonic, which pulls the composite period (all partials together) sharp of the fundamental by 1 cent or more.
+    public var refinesFundamental = true
 
     private let log2n: vDSP_Length
     private let fftSize: Int
@@ -21,6 +24,7 @@ public final class PitchDetector {
     private var real: [Float]
     private var imag: [Float]
     private var squaredPrefix: [Double]
+    private let window: [Double]
 
     public init(sampleRate: Double, windowSize: Int = 4096) {
         precondition(windowSize > 0 && windowSize & (windowSize - 1) == 0, "windowSize must be a power of two")
@@ -32,6 +36,11 @@ public final class PitchDetector {
         real = [Float](repeating: 0, count: fftSize / 2)
         imag = [Float](repeating: 0, count: fftSize / 2)
         squaredPrefix = [Double](repeating: 0, count: windowSize + 1)
+        // 4-term Blackman-Harris: sidelobes low enough that a loud 2nd harmonic doesn't bias a weak low-E fundamental.
+        window = (0..<windowSize).map {
+            let t = 2 * Double.pi * Double($0) / Double(windowSize)
+            return 0.35875 - 0.48829 * cos(t) + 0.14128 * cos(2 * t) - 0.01168 * cos(3 * t)
+        }
     }
 
     deinit { vDSP_destroy_fftsetup(fft) }
@@ -84,7 +93,33 @@ public final class PitchDetector {
         let denom = a - 2 * b + c
         let shift = denom == 0 ? 0 : 0.5 * (a - c) / denom
         let lag = Double(pick) + shift
-        return PitchReading(frequency: sampleRate / lag, clarity: min(1, b - 0.25 * (a - c) * shift))
+        var frequency = sampleRate / lag
+        if refinesFundamental { frequency = refinedFrequency(near: frequency, in: x) }
+        return PitchReading(frequency: frequency, clarity: min(1, b - 0.25 * (a - c) * shift))
+    }
+
+    /// Peak of the Blackman-Harris-windowed DFT magnitude within ±1.5 % of `estimate` (ternary search, unimodal inside the main lobe).
+    private func refinedFrequency(near estimate: Double, in x: UnsafePointer<Float>) -> Double {
+        var lo = estimate * 0.985, hi = estimate * 1.015
+        for _ in 0..<24 {
+            let m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3
+            if dftMagnitude(x, frequency: m1) < dftMagnitude(x, frequency: m2) { lo = m1 } else { hi = m2 }
+        }
+        return (lo + hi) / 2
+    }
+
+    private func dftMagnitude(_ x: UnsafePointer<Float>, frequency: Double) -> Double {
+        let w = 2 * Double.pi * frequency / sampleRate
+        let (sw, cw) = (sin(w), cos(w))
+        var (c, s) = (1.0, 0.0)   // rotating phasor e^{-iwn}
+        var (re, im) = (0.0, 0.0)
+        for n in 0..<windowSize {
+            let v = Double(x[n]) * window[n]
+            re += v * c
+            im += v * s
+            (c, s) = (c * cw + s * sw, s * cw - c * sw)
+        }
+        return re * re + im * im
     }
 
     public func detect(_ samples: [Float], minFrequency: Double = 60, maxFrequency: Double = 1400) -> PitchReading? {
