@@ -5,6 +5,7 @@ import TunerCore
 struct MeterView: View {
     var cents: Double?
     var state: TuneState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let height: CGFloat = 72
 
@@ -56,6 +57,8 @@ struct MeterView: View {
             }
             .frame(width: 16, height: height, alignment: .top)
             .offset(x: x - 8)
+            // Eased, never springy; none at all with Reduce Motion.
+            .animation(reduceMotion ? nil : .timingCurve(0.2, 0, 0, 1, duration: 0.12), value: x)
         }
     }
 }

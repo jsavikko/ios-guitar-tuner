@@ -12,18 +12,28 @@ struct TunerView: View {
 
     var body: some View {
         let d = engine.display(for: page.id) ?? TunerLogic(strings: page.tuning.strings).idleDisplay
+        // Normal sizes: the reading area stretches to fill the screen. When large text no longer fits, scroll instead of clipping.
+        ViewThatFits(in: .vertical) {
+            content(d, stretching: true)
+            ScrollView { content(d, stretching: false) }.scrollBounceBehavior(.basedOnSize)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .foregroundStyle(Color.tunerInk)
+    }
+
+    private func content(_ d: TunerDisplay, stretching: Bool) -> some View {
         VStack(spacing: 14) {
             topBar
             chips
-            reading(d)
+            reading(d, stretching: stretching)
             stringsSection(d)
             controls
             Text(TunerText.modeHint(engine.mode(for: page.id)))
                 .font(TunerFont.chip).foregroundStyle(Color.tunerTextSecondary).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Metrics.sideMargin)
         .padding(.bottom, 12)
-        .foregroundStyle(Color.tunerInk)
     }
 
     // MARK: Top bar
@@ -64,7 +74,7 @@ struct TunerView: View {
 
     // MARK: Reading area
 
-    private func reading(_ d: TunerDisplay) -> some View {
+    private func reading(_ d: TunerDisplay, stretching: Bool) -> some View {
         VStack(spacing: 14) {
             statusPill(d.state)
             HStack(alignment: .top, spacing: 2) {
@@ -78,15 +88,19 @@ struct TunerView: View {
             .opacity(d.state == .noSignal ? 0.35 : 1)
             Text(TunerText.frequencyLine(frequency: d.frequency, target: d.targetFrequency))
                 .font(TunerFont.freqLine).monospacedDigit().foregroundStyle(Color.tunerTextSecondary)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             MeterView(cents: d.cents, state: d.state)
             Text(TunerText.cents(d.cents)).font(TunerFont.centsValue).monospacedDigit()
             Text(TunerText.hint(d.state))
                 .font(TunerFont.hint).foregroundStyle(Color.tunerTextSecondary).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxHeight: .infinity)
+        .frame(maxHeight: stretching ? .infinity : nil)
+        .padding(.vertical, stretching ? 0 : 8)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Tuner")
-        .accessibilityValue(TunerText.accessibilityValue(note: d.targetNote, cents: d.cents, state: d.state))
+        .accessibilityValue(engine.spokenValue(for: page.id))
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
     @ViewBuilder
@@ -106,11 +120,18 @@ struct TunerView: View {
     private func stringsSection(_ d: TunerDisplay) -> some View {
         let strings = page.tuning.strings
         return VStack(spacing: 8) {
-            HStack {
-                Text("STRINGS").font(TunerFont.overline).tracking(0.96)
-                Spacer()
-                Text(TunerText.tunedCount(engine.tunedIndices(for: page.id).count, of: strings.count))
-                    .font(TunerFont.chip).foregroundStyle(Color.tunerTextSecondary)
+            let tunedText = TunerText.tunedCount(engine.tunedIndices(for: page.id).count, of: strings.count)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    Text("STRINGS").font(TunerFont.overline).tracking(0.96)
+                    Spacer()
+                    Text(tunedText).font(TunerFont.chip).foregroundStyle(Color.tunerTextSecondary)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("STRINGS").font(TunerFont.overline).tracking(0.96)
+                    Text(tunedText).font(TunerFont.chip).foregroundStyle(Color.tunerTextSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(spacing: 8) {
                 ForEach(strings.indices, id: \.self) { i in
@@ -128,13 +149,14 @@ struct TunerView: View {
                 Text("\(number)").font(TunerFont.stringNumber).tracking(0.33)
                 RoundedRectangle(cornerRadius: 2).fill(tuned ? Color.tunerInTuneText : .clear).frame(width: 16, height: 3)
             }
-            .frame(maxWidth: .infinity).frame(height: 64)
+            .frame(maxWidth: .infinity).frame(minHeight: 64)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // six buttons share the width; they can't grow past this
             .foregroundStyle(selected ? Color.tunerBackground : Color.tunerInk)
             .background(RoundedRectangle(cornerRadius: Metrics.radiusSmall).fill(selected ? Color.tunerInk : Color.tunerBackground))
             .overlay(RoundedRectangle(cornerRadius: Metrics.radiusSmall).stroke(Color.tunerInk, lineWidth: 1))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("String \(number), \(note.description)")
+        .accessibilityLabel("String \(number), \(note.description)\(tuned ? ", in tune" : "")")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 

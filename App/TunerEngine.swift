@@ -10,6 +10,10 @@ final class TunerEngine {
     private(set) var captureState: AudioCaptureService.State = .idle
     private var logics: [String: TunerLogic] = [:]
     private var displays: [String: TunerDisplay] = [:]
+    /// VoiceOver text per page, refreshed at most once a second so it doesn't chatter (DESIGN.md §4).
+    private var spoken: [String: String] = [:]
+    @ObservationIgnored private var spokenAt: [String: ContinuousClock.Instant] = [:]
+    @ObservationIgnored private var spokenState: [String: TuneState] = [:]
     private var activePageID: String?
     /// Page whose selected string is sounding as a reference tone, if any. Pitch detection pauses meanwhile.
     private(set) var tonePageID: String?
@@ -71,6 +75,23 @@ final class TunerEngine {
     }
 
     func display(for pageID: String) -> TunerDisplay? { displays[pageID] }
+
+    func spokenValue(for pageID: String) -> String {
+        if let text = spoken[pageID] { return text }
+        guard let d = displays[pageID] else { return "" }
+        return TunerText.accessibilityValue(note: d.targetNote, cents: d.cents, state: d.state)
+    }
+
+    /// Updates the spoken value now if the state changed or a second has passed since the last update.
+    private func refreshSpoken(_ id: String) {
+        guard let d = displays[id] else { return }
+        let now = ContinuousClock.now
+        let changed = spokenState[id] != d.state
+        if !changed, let last = spokenAt[id], now - last < .seconds(1) { return }
+        spokenAt[id] = now
+        spokenState[id] = d.state
+        spoken[id] = TunerText.accessibilityValue(note: d.targetNote, cents: d.cents, state: d.state)
+    }
     func mode(for pageID: String) -> StringMode { logics[pageID]?.mode ?? .auto }
     func tunedIndices(for pageID: String) -> Set<Int> { logics[pageID]?.tunedIndices ?? [] }
 
@@ -88,6 +109,7 @@ final class TunerEngine {
         logic.selectString(index)
         displays[pageID] = logic.update(frequency: nil)
         logics[pageID] = logic
+        refreshSpoken(pageID)
         if tonePageID == pageID { tonePlayer.play(frequency: logic.frequency(ofString: index)) }
     }
 
@@ -139,11 +161,13 @@ final class TunerEngine {
             let next = logic.update(frequency: frequency)
             logics[id] = logic
             if next.enteredInTune { haptic.impactOccurred() }
-            withAnimation(.timingCurve(0.2, 0, 0, 1, duration: 0.12)) { displays[id] = next }
+            displays[id] = next
+            refreshSpoken(id)
         } else if lastSignal.map({ now - $0 > Self.holdTime }) ?? true {
             guard displays[id]?.state != .noSignal else { return }
             displays[id] = logic.update(frequency: nil)
             logics[id] = logic
+            refreshSpoken(id)
         }
     }
 }
