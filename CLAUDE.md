@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Milestones 1–4 are implemented in code (pitch engine, tuner page, instruments/pages, polish: settings/A4, reference tone, dark mode, accessibility, release prep). Remaining work is on the user's side: device checks, signing/TestFlight, final icon and name; see `docs/RELEASE.md`. Post-v1 list is in `docs/PLAN.md`.
+Milestones 1–4 are implemented in code (pitch engine, tuner page, instruments/pages, polish: settings/A4, reference tone, dark mode, accessibility, release prep). Remaining work is on the user's side: device checks, signing/TestFlight, final icon and name; see `docs/RELEASE.md`. Post-v1 milestones 5 (alternate tunings), 6 (follow what I play: suggestion banner, optional auto-jump default off), 7 (strobe display) are planned in `docs/PLAN.md`.
 
 Layout:
 - `Sources/PitchEngine`: pitch maths, MPM detector, tracker, ring buffer, `AudioCaptureService` (Swift package).

@@ -81,14 +81,80 @@ Testing: a fixture set of recorded plucks per instrument with known pitches, run
 
 ## Roadmap
 
-Four milestones, each ending in something you can put on a real guitar. Durations assume one developer part-time and are rough.
+Milestones 1 to 4 make v1; each ends in something you can put on a real guitar. Durations assume one developer part-time and are rough.
 
 1. **Pitch engine (2 to 3 weeks).** Command-line or test-harness app: capture, MPM/YIN, smoothing, fixture tests. Gate: ±1 cent on fixtures, no octave errors on low E.
 2. **Single-page tuner (2 weeks).** One hard-coded Guitar page with meter, string buttons, Auto/Manual, haptics. Gate: tunes a real guitar faster than your current tuner app.
 3. **Instruments and pages (2 to 3 weeks).** Data model, bundled library with the four instruments, grouping by tuning, pager, add page, library sheet, My instruments. Gate: adding the guitalele creates a second page; adding electric does not.
 4. **Polish and release (2 weeks).** Dark mode, accessibility (VoiceOver reads note and cents), reference tones, settings (A4 reference), App Store assets, TestFlight.
 
-After v1: alternate tunings per instrument, follow-what-I-play, widget and Shortcuts, more instruments (bass, ukulele, 7-string), strobe-style display.
+## After v1
+
+Planned in this order; each is a milestone in the same format as above (task list first, gate at the end). Drafts only: before building any of them, turn the UI notes into exact specs in `docs/DESIGN.md`.
+
+Later, unscheduled: Home Screen widget and Shortcuts/App Intents ("Tune my guitalele"), and more library instruments (these are data only: add entries to `library.json`).
+
+### 5. Alternate tunings per instrument (2 to 3 weeks)
+
+**Goal:** an instrument can be tuned to something other than its library tuning (Drop D, DADGAD, Open G, half step down, or a custom tuning), and the page structure follows automatically.
+
+**UX.** The tuning label under the page title (`STANDARD · E A D G B E ⌄`) becomes a real menu button.
+
+- The menu lists tuning presets for the page's instrument family, with a check on the current one, and a final "Custom…" item.
+- If the page has several instruments (the Guitar page has three), the menu starts with a "For: Electric ▾" row choosing which instrument is retuned. A single-instrument page skips it.
+- Choosing a tuning applies to that one instrument. Its grouping key changes, so it leaves the shared page and gets its own, titled with its short name and labelled e.g. `DROP D · D A D G B E`. Choosing Standard again merges it back. Nothing is toggled in place, so string buttons never change under the user.
+- The new page is inserted right after the page it came from, so swipe positions don't jump. The library row hint ("Shares a tuner page with 2 others") and My instruments update from the existing grouping code.
+- "Custom…" opens an editor with one row per string: a note picker (letter, sharp/flat, octave) and a live Hz readout, plus a name field. Custom tunings are saved and show up in the menu for that family.
+- Chips on My instruments cards show the tuning name when it isn't Standard.
+
+**Tasks:**
+1. Tuning presets as data: `tuningPresets` per family in the bundled JSON (Standard, Drop D, DADGAD, Open G, Open D, half-step down, full-step down for guitar; common ones for bass, ukulele, mandolin); decode and test.
+2. Page insertion rule: a retuned instrument's page is placed after its origin page (extend `TunerPages.build` ordering, tests for merge back and for order persistence).
+3. Store: persist custom tunings (SwiftData), expose `setTuning` for presets and custom (the store already has `setTuning(_:for:)`); tests.
+4. Tuning menu UI on the tuner page, including the instrument picker row.
+5. Custom tuning editor sheet; validation (2 to 8 strings, notes within the detector's 60 to 1400 Hz range, ascending or re-entrant allowed).
+6. Search range per page already derives from the strings, so check low tunings (e.g. drop C, B1 on a 7-string) against the detector's lower bound (60 Hz) and lower it if needed with new fixtures.
+
+**Gate:** retune the electric to Drop D: a new Electric page appears after Guitar, the Guitar page keeps two instruments, and the low string target reads 73.42 Hz. Retune it back and the pages merge.
+
+### 6. Follow what I play (1 to 2 weeks)
+
+**Goal:** if the note you play isn't on the current page but is on another page's instrument, offer to jump there.
+
+**UX.**
+- A banner slides in below the top bar: "Sounds like Drop D (Electric). Switch" with the whole banner tappable. Tapping jumps to that page and selects the matching string. A small close button dismisses it.
+- It never appears when the played note belongs to the current page's strings, which is why guitar and guitalele (many shared notes) don't fight each other.
+- After a dismissal that page isn't suggested again for 30 seconds; the banner auto-hides after 6 seconds without a match.
+- Settings (My instruments > Switching): the existing "Follow what I play" toggle enables suggestions; a new indented toggle "Jump automatically" (default off) skips the banner and switches directly, with a short "Switched to Drop D" toast so it never feels like a glitch. Both default off, as in DESIGN.md today. Open question: whether suggestions should default on once alternate tunings exist; the banner is unobtrusive enough to consider it.
+
+**Technical:**
+- Pure `PageMatcher`: given a stable detected frequency and the pages, return the page whose strings contain the pitch within ±40 cents, preferring pages with more matches; nothing if the current page matches.
+- Stability: require the same match for at least 4 consecutive tracker readings (about 300 ms) with clarity above the display threshold, so a transient doesn't trigger it.
+- While the feature is on, the detector's search range is the union of all pages' strings (currently only the current page's), with fixtures for octave errors in the wider range. Detection already runs only on the visible tuner page, never on the Add page.
+
+**Tasks:** (1) `PageMatcher` with tests, including the shared-note cases; (2) wide search range and octave fixtures; (3) engine hook with stability and cool-down; (4) banner view and jump; (5) auto-jump toggle and toast; (6) settings wiring and VoiceOver announcement of the banner.
+
+**Gate:** with Standard guitar and a Drop D electric, plucking the drop-D string on the Guitar page shows the banner and one tap lands on the right page and string; plucking any standard string shows nothing.
+
+### 7. Strobe-style display (2 to 3 weeks)
+
+**Goal:** an optional meter that shows very small pitch errors, for intonation and setup work.
+
+**What it is:** horizontal bands that drift sideways when the pitch is off and stand still when exactly in tune; speed and direction show how far and which way. Stroboscopic tuners read to about 0.1 cent.
+
+**UX.**
+- Settings: "Display: Needle | Strobe". Needle stays the default. The strobe replaces the meter area; the note, cents value (now with two decimals), status pill and string buttons stay.
+- Two or three rows of bands for the fundamental and its octaves, as on hardware strobe tuners. Colour follows the same rule as the needle (green when frozen inside the zone, orange otherwise) but state is still carried by the label and cents text.
+- Reduce Motion: the strobe falls back to the needle. Motion is capped well below flashing rates (no pattern change above about 3 Hz) for photosensitivity.
+
+**Technical:**
+- The band phase advances by the frequency difference to the target: `phase += (f − f_target) · dt`, with the band rows scaled by harmonic. It is drawn in a `TimelineView` with `Canvas`.
+- Needs precision beyond the needle's 1 cent: switch to an 8192-sample window while a note is steady, a tighter smoother, and tests with synthetic sines at ±0.1, ±0.5 and ±1 cent. The microphone's clock error (about 10 ppm, 0.02 cent) is not the limit; analysis noise is.
+- Only worth shipping if the detector reaches about 0.2 cent on real strings, so milestone 1's real recordings decide this.
+
+**Tasks:** (1) high-precision detector mode with tests; (2) strobe phase model as a pure, tested type; (3) `StrobeView` (Canvas) and the display setting; (4) Reduce Motion fallback, rate cap, accessibility labels; (5) two-decimal cents readout.
+
+**Gate:** a synthetic 82.41 Hz sine 0.2 cent sharp visibly drifts and an exact one is still; on a real guitar the bands stay stable for several seconds when tuned.
 
 ## Risks and open questions
 
