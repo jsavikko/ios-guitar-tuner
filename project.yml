@@ -1,0 +1,23 @@
+name: GuitarTuner
+options:
+  bundleIdPrefix: com.futurice
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  PitchEngine:
+    path: .
+targets:
+  GuitarTuner:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: PitchEngine
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.futurice.guitartuner
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "The microphone is used to hear the string you play and show how far it is from tune."
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

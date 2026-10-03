@@ -13,7 +13,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Pre-code. The repo has only planning docs; there is no Xcode project, build setup, or tests yet. Once a project exists, add the actual build/test commands here (e.g. `xcodebuild test -scheme … -only-testing:…` for a single test).
+Milestone 1 (pitch engine) in progress. `PitchEngine` is a Swift package at the repo root (`Sources/PitchEngine`, `Tests/PitchEngineTests`); `App/` is a thin harness app whose Xcode project is generated from `project.yml` (not committed).
+
+Commands:
+- All tests: `swift test`
+- One test: `swift test --filter PitchDetectorTests/lowEHasNoOctaveError`
+- iOS compile check of the package: `xcodebuild -scheme PitchEngine -destination 'generic/platform=iOS' build`
+- App: `xcodegen generate && xcodebuild -project GuitarTuner.xcodeproj -scheme GuitarTuner -destination 'generic/platform=iOS Simulator' build`
 
 - `docs/PLAN.md`: product scope, instrument model, audio pipeline, app structure, milestones, open questions.
 - `docs/DESIGN.md`: **source of truth for UI**: tokens, exact measurements, copy strings, behavior rules, accessibility. Where it disagrees with the PNGs in `docs/design/`, DESIGN.md wins. Use its exact copy text (e.g. hints, status labels) and values, don't approximate.
