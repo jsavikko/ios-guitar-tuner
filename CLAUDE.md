@@ -13,14 +13,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Milestones 1–3 are implemented. Milestone 4 (polish: dark mode, accessibility pass, reference tones, settings incl. A4 reference, App Store assets, TestFlight) is next.
+Milestones 1–4 are implemented in code (pitch engine, tuner page, instruments/pages, polish: settings/A4, reference tone, dark mode, accessibility, release prep). Remaining work is on the user's side: device checks, signing/TestFlight, final icon and name; see `docs/RELEASE.md`. Post-v1 list is in `docs/PLAN.md`.
 
 Layout:
 - `Sources/PitchEngine`: pitch maths, MPM detector, tracker, ring buffer, `AudioCaptureService` (Swift package).
 - `Sources/TunerCore`: `TunerLogic` state machine, copy/formatting, `Instrument`/`Tuning`, bundled `Resources/library.json`, derived `TunerPages`, SwiftData `InstrumentStore`. All unit-tested with `swift test`.
-- `App/`: SwiftUI app (`RootView` pager, `TunerView`, `TunerEngine`, library sheet, My instruments). Xcode project is generated from `project.yml` with `xcodegen` (not committed; re-run it after adding files). Manrope is bundled as a variable TTF in `App/Fonts`.
+- `App/`: SwiftUI app (`RootView` pager, `TunerView`, `TunerEngine`, library sheet, My instruments, settings sheet, `ReferenceTonePlayer`; colours in `Assets.xcassets`, check with `python3 tools/check_contrast.py`). Xcode project is generated from `project.yml` with `xcodegen` (not committed; re-run it after adding files). Manrope is bundled as a variable TTF in `App/Fonts`.
 
-**Open gate items (need a real device):** M1 real pluck recordings + on-device pitch check (fixtures are synthetic); M2 "tunes a real guitar faster than your current tuner app". Remind the user before starting M4.
+**Open gate items (need a real device):** M1 real pluck recordings + on-device pitch check (fixtures are synthetic); M2 "tunes a real guitar faster than your current tuner app". Remind the user (also: audible reference tone, haptic) before TestFlight.
 
 Commands:
 - All tests: `swift test`
