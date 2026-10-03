@@ -24,8 +24,7 @@ struct MyInstrumentsView: View {
                     Text("SWITCHING").font(TunerFont.overline).tracking(0.96).padding(.top, 8)
                     toggleRow("Group identical tunings", help: "Instruments that tune the same share one page.",
                               isOn: binding(\.groupIdenticalTunings))
-                    toggleRow("Follow what I play", help: "Jump to the page whose strings match the note you play.",
-                              isOn: binding(\.followWhatIPlay))
+                    // "Follow what I play" returns in milestone 6; the setting is stored already, so it stays out of the UI until then.
                     toggleRow("Open last used page", help: "Start where you left off.", isOn: binding(\.openLastUsedPage))
                 }
                 .padding(.horizontal, Metrics.sideMargin).padding(.bottom, 24)

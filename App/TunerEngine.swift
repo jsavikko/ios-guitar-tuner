@@ -15,6 +15,12 @@ final class TunerEngine {
     @ObservationIgnored private var spokenAt: [String: ContinuousClock.Instant] = [:]
     @ObservationIgnored private var spokenState: [String: TuneState] = [:]
     private var activePageID: String?
+    /// Whether the screen should stay awake while listening (Settings). Released after `idleTimeout` without sound.
+    var keepScreenOn = true { didSet { updateIdleTimer() } }
+    private var suspended = false
+    private var idleReleased = false
+    @ObservationIgnored private var lastActivity: ContinuousClock.Instant = .now
+
     /// Page whose selected string is sounding as a reference tone, if any. Pitch detection pauses meanwhile.
     private(set) var tonePageID: String?
 
@@ -25,6 +31,8 @@ final class TunerEngine {
     @ObservationIgnored private var lastPublish: ContinuousClock.Instant = .now - .seconds(1)
 
     /// Short dropouts (a decaying note dipping under the clarity gate) shouldn't flash "—".
+    /// Without sound for this long the screen is allowed to lock again.
+    private static let idleTimeout: Duration = .seconds(300)
     private static let holdTime: Duration = .milliseconds(350)
     private static let minPublishInterval: Duration = .milliseconds(33)
 
@@ -65,6 +73,8 @@ final class TunerEngine {
         if pageID != tonePageID { stopTone() }
         activePageID = pageID
         lastSignal = nil
+        noteActivity()
+        defer { updateIdleTimer() }
         guard let pageID, let logic = logics[pageID] else {
             capture.stop()
             return
@@ -73,6 +83,11 @@ final class TunerEngine {
         capture.setSearchRange(logic.searchRange)
         startCapture()
     }
+
+    /// A microphone problem to show instead of the hint, if any.
+    var captureIssue: String? { TunerText.captureMessage(captureState) }
+    var canRetry: Bool { if case .failed = captureState { true } else { false } }
+    var needsSettings: Bool { captureState == .permissionDenied }
 
     func display(for pageID: String) -> TunerDisplay? { displays[pageID] }
 
@@ -122,6 +137,7 @@ final class TunerEngine {
         if tonePageID == pageID { return stopTone() }
         guard let logic = logics[pageID] else { return }
         tonePageID = pageID
+        noteActivity()
         displays[pageID] = logic.idleDisplay
         tonePlayer.play(frequency: logic.frequency(ofString: logic.selectedIndex))
     }
@@ -135,6 +151,7 @@ final class TunerEngine {
     // MARK: Capture
 
     private func startCapture() {
+        guard !suspended else { return }
         #if DEBUG
         // `-demoHz 84.5` feeds a fixed frequency instead of the microphone, for screenshots in the simulator.
         if let demo = UserDefaults.standard.string(forKey: "demoHz").flatMap(Double.init) {
@@ -149,12 +166,59 @@ final class TunerEngine {
     func stop() {
         stopTone()
         capture.stop()
+        updateIdleTimer()
+    }
+
+    // MARK: Lifecycle
+
+    /// App went to the background or the phone locked: release the microphone, the speaker and the idle-timer override.
+    func suspend() {
+        suspended = true
+        stopTone()
+        capture.stop()
+        updateIdleTimer()
+    }
+
+    /// App is active again: listen again if a tuner page is showing.
+    func resume() {
+        suspended = false
+        lastActivity = .now
+        idleReleased = false
+        if activePageID != nil { startCapture() }
+        updateIdleTimer()
+    }
+
+    /// Retry after a microphone failure.
+    func retryCapture() {
+        guard activePageID != nil else { return }
+        startCapture()
+    }
+
+    private func noteActivity() {
+        lastActivity = .now
+        if idleReleased {
+            idleReleased = false
+            updateIdleTimer()
+        }
+    }
+
+    private func checkIdle() {
+        guard !idleReleased, ContinuousClock.now - lastActivity > Self.idleTimeout else { return }
+        idleReleased = true
+        updateIdleTimer()
+    }
+
+    /// Screen stays awake only while a tuner page is listening, the app is in the foreground, and sound was heard recently.
+    private func updateIdleTimer() {
+        let awake = keepScreenOn && activePageID != nil && !suspended && !idleReleased
+        if UIApplication.shared.isIdleTimerDisabled != awake { UIApplication.shared.isIdleTimerDisabled = awake }
     }
 
     private func receive(frequency: Double?) {
         guard let id = activePageID, tonePageID == nil, var logic = logics[id] else { return }
         let now = ContinuousClock.now
         if let frequency {
+            noteActivity()
             lastSignal = now
             guard now - lastPublish >= Self.minPublishInterval else { return }
             lastPublish = now
@@ -163,7 +227,10 @@ final class TunerEngine {
             if next.enteredInTune { haptic.impactOccurred() }
             displays[id] = next
             refreshSpoken(id)
-        } else if lastSignal.map({ now - $0 > Self.holdTime }) ?? true {
+        } else {
+            checkIdle()
+        }
+        if frequency == nil, lastSignal.map({ now - $0 > Self.holdTime }) ?? true {
             guard displays[id]?.state != .noSignal else { return }
             displays[id] = logic.update(frequency: nil)
             logics[id] = logic

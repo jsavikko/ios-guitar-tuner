@@ -58,4 +58,11 @@ Suggested set, light and dark: tuner in tune (Guitar), tuner flat (Guitalele pag
 
 ## Known gaps carried to after v1
 
-Follow what I play (setting is stored, behaviour not built), alternate tunings per instrument (tuning menu is inert), widget and Shortcuts, strobe display.
+Follow what I play and alternate tunings are not in v1, so their controls are hidden: the tuning label has no chevron, and My instruments has no "Follow what I play" row (the setting is already stored). Widget and Shortcuts and the strobe display come later. See `docs/PLAN.md`.
+
+## Behaviour added after the milestone 4 review
+
+- Microphone problems (permission denied, interrupted, failed to start) replace the hint with a message and an "Open Settings" or "Try again" button.
+- The microphone, reference tone and screen-awake override are released when the app goes to the background.
+- Screen stays awake while a tuner page is listening (Settings > Keep screen on while tuning, default on), and locks as usual after 5 minutes without sound.
+- Still to verify on a real device: interruption by a phone call, headphone/Bluetooth route changes, and the denied-permission flow after the user turns the microphone on in Settings and returns.

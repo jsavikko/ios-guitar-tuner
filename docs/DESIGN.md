@@ -210,6 +210,20 @@ Initial library (A4 = 440 Hz):
 
 ---
 
+### Microphone problems
+
+When capture can't run, the frequency line, meter and cents value are hidden and the hint is replaced by one sentence plus an action (button: `ink` fill, height 44):
+
+| State | Message | Button |
+| --- | --- | --- |
+| Permission denied | "Microphone access is off. Turn it on in Settings to tune." | "Open Settings" |
+| Interrupted | "Audio was interrupted. Tuning resumes when it ends." | none |
+| Failed to start | "Couldn't start the microphone. Try again." | "Try again" |
+
+### Hidden until their milestones
+
+The tuning menu chevron (alternate tunings, milestone 5) and the "Follow what I play" toggle (milestone 6) are not shown in v1; the specs above remain the target.
+
 ## 4. Accessibility
 
 - VoiceOver on the reading area reads one combined value, e.g. "E2, 0.4 cents sharp, in tune". Update it at most once per second.

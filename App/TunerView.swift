@@ -1,6 +1,7 @@
 import PitchEngine
 import SwiftUI
 import TunerCore
+import UIKit
 
 struct TunerView: View {
     let page: TunerPage
@@ -44,11 +45,9 @@ struct TunerView: View {
             Spacer()
             VStack(spacing: 2) {
                 Text(page.name).font(TunerFont.title)
-                HStack(spacing: 4) {
-                    Text(tuningName).font(TunerFont.tuningMenu).tracking(0.72)
-                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
-                }
-                .foregroundStyle(Color.tunerTextSecondary)
+                // The tuning menu (chevron) arrives with alternate tunings in milestone 5; until then it's plain text.
+                Text(tuningName).font(TunerFont.tuningMenu).tracking(0.72)
+                    .foregroundStyle(Color.tunerTextSecondary)
             }
             Spacer()
             iconButton("slider.horizontal.3", label: "Tuner settings", action: onSettings)
@@ -76,31 +75,68 @@ struct TunerView: View {
 
     private func reading(_ d: TunerDisplay, stretching: Bool) -> some View {
         VStack(spacing: 14) {
-            statusPill(d.state)
-            HStack(alignment: .top, spacing: 2) {
-                Text(Note.names[d.targetNote.pitchClass])
-                    .font(TunerFont.noteDisplay).tracking(-2.4)
-                Text(String(d.targetNote.octave))
-                    .font(TunerFont.octave).foregroundStyle(Color.tunerTextSecondary).padding(.top, 14)
+            VStack(spacing: 14) {
+                statusPill(d.state)
+                HStack(alignment: .top, spacing: 2) {
+                    Text(Note.names[d.targetNote.pitchClass])
+                        .font(TunerFont.noteDisplay).tracking(-2.4)
+                    Text(String(d.targetNote.octave))
+                        .font(TunerFont.octave).foregroundStyle(Color.tunerTextSecondary).padding(.top, 14)
+                }
+                // Manrope's 120 pt line box carries ~20 pt of air above and below the glyph; trim it to match the design's gaps.
+                .padding(.top, -24).padding(.bottom, -20)
+                .opacity(d.state == .noSignal ? 0.35 : 1)
+                // With no microphone there is nothing to measure; leave room for the explanation instead.
+                if engine.captureIssue == nil {
+                    Text(TunerText.frequencyLine(frequency: d.frequency, target: d.targetFrequency))
+                        .font(TunerFont.freqLine).monospacedDigit().foregroundStyle(Color.tunerTextSecondary)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    MeterView(cents: d.cents, state: d.state)
+                    Text(TunerText.cents(d.cents)).font(TunerFont.centsValue).monospacedDigit()
+                }
             }
-            // Manrope's 120 pt line box carries ~20 pt of air above and below the glyph; trim it to match the design's gaps.
-            .padding(.top, -24).padding(.bottom, -20)
-            .opacity(d.state == .noSignal ? 0.35 : 1)
-            Text(TunerText.frequencyLine(frequency: d.frequency, target: d.targetFrequency))
-                .font(TunerFont.freqLine).monospacedDigit().foregroundStyle(Color.tunerTextSecondary)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            MeterView(cents: d.cents, state: d.state)
-            Text(TunerText.cents(d.cents)).font(TunerFont.centsValue).monospacedDigit()
-            Text(TunerText.hint(d.state))
-                .font(TunerFont.hint).foregroundStyle(Color.tunerTextSecondary).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Tuner")
+            .accessibilityValue(engine.spokenValue(for: page.id))
+            .accessibilityAddTraits(.updatesFrequently)
+
+            if let issue = engine.captureIssue {
+                captureIssue(issue)
+            } else {
+                Text(TunerText.hint(d.state))
+                    .font(TunerFont.hint).foregroundStyle(Color.tunerTextSecondary).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxHeight: stretching ? .infinity : nil)
         .padding(.vertical, stretching ? 0 : 8)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Tuner")
-        .accessibilityValue(engine.spokenValue(for: page.id))
-        .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    /// Replaces the hint when the microphone isn't available: what happened, and what to do.
+    private func captureIssue(_ message: String) -> some View {
+        VStack(spacing: 10) {
+            Text(message)
+                .font(TunerFont.hint).foregroundStyle(Color.tunerInk).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            if engine.needsSettings || engine.canRetry {
+                Button {
+                    if engine.needsSettings {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    } else {
+                        engine.retryCapture()
+                    }
+                } label: {
+                    Text(engine.needsSettings ? "Open Settings" : "Try again")
+                        .font(TunerFont.button).tracking(0.3)
+                        .padding(.horizontal, 20).frame(height: 44)
+                        .foregroundStyle(Color.tunerBackground)
+                        .background(RoundedRectangle(cornerRadius: Metrics.radiusSmall).fill(Color.tunerInk))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 12)
+        .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder

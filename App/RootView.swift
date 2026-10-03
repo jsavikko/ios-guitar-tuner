@@ -9,6 +9,7 @@ struct RootView: View {
     @State private var showMyInstruments = false
     @State private var showLibrary = false
     @State private var showSettings = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         let pages = store.pages
@@ -28,7 +29,17 @@ struct RootView: View {
         .sheet(isPresented: $showLibrary) { LibrarySheet(store: store) }
         .sheet(isPresented: $showSettings) { SettingsSheet(store: store) }
         .fullScreenCover(isPresented: $showMyInstruments) { MyInstrumentsView(store: store) }
+        .onChange(of: scenePhase) { _, phase in
+            // Release the microphone, speaker and screen-awake override whenever the app leaves the foreground.
+            switch phase {
+            case .background: engine.suspend()
+            case .active: engine.resume()
+            default: break
+            }
+        }
+        .onChange(of: store.settings.keepScreenOn) { _, keep in engine.keepScreenOn = keep }
         .onAppear {
+            engine.keepScreenOn = store.settings.keepScreenOn
             selection = store.launchPageIndex
             engine.sync(pages: pages, referenceA4: store.settings.referenceA4)
             activate(selection, pages: pages)

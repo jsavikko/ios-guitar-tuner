@@ -41,13 +41,24 @@ struct SettingsSheet: View {
                             .overlay(RoundedRectangle(cornerRadius: Metrics.radiusSmall).stroke(Color.tunerInk, lineWidth: 1))
                     }
                 }
+                Text("SCREEN").font(TunerFont.overline).tracking(0.96).padding(.top, 12)
+                Toggle(isOn: Binding(get: { store.settings.keepScreenOn },
+                                     set: { value in try? store.update { $0.keepScreenOn = value } })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Keep screen on while tuning").font(TunerFont.manrope(16, .bold, relativeTo: .body))
+                        Text("Stops the screen from locking while a tuner page is open. It locks as usual after 5 minutes without sound.")
+                            .font(TunerFont.manrope(13, .regular, relativeTo: .footnote)).lineSpacing(3)
+                            .foregroundStyle(Color.tunerTextSecondary)
+                    }
+                }
+                .tint(Color.tunerInTune)
                 Spacer()
             }
             .padding(Metrics.sideMargin)
         }
         .foregroundStyle(Color.tunerInk)
         .background(Color.tunerBackground.ignoresSafeArea())
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
         .presentationDragIndicator(.hidden)
     }
 
