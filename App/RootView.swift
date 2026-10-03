@@ -7,6 +7,7 @@ struct RootView: View {
     @State private var engine = TunerEngine()
     @State private var selection = 0
     @State private var showMyInstruments = false
+    @State private var showLibrary = false
 
     var body: some View {
         let pages = store.pages
@@ -16,13 +17,14 @@ struct RootView: View {
                     TunerView(page: pages[index], engine: engine) { showMyInstruments = true }
                         .tag(index)
                 }
-                AddPage(onMyInstruments: { showMyInstruments = true })
+                AddPage(store: store, onMyInstruments: { showMyInstruments = true }, onBrowse: { showLibrary = true })
                     .tag(pages.count)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             PageIndicator(pages: pages, selection: $selection)
         }
         .background(Color.tunerBackground.ignoresSafeArea())
+        .sheet(isPresented: $showLibrary) { LibrarySheet(store: store) }
         .onAppear {
             selection = store.launchPageIndex
             engine.sync(pages: pages, referenceA4: store.settings.referenceA4)
@@ -44,10 +46,3 @@ struct RootView: View {
     }
 }
 
-/// Placeholder until the Add page lands in the next task.
-struct AddPage: View {
-    var onMyInstruments: () -> Void
-    var body: some View {
-        Text("Add an instrument").font(TunerFont.title).foregroundStyle(Color.tunerInk)
-    }
-}
