@@ -21,7 +21,8 @@ targets:
       properties:
         UIAppFonts: [Manrope.ttf]
         NSMicrophoneUsageDescription: "The microphone is used to hear the string you play and show how far it is from tune."
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: tunerBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:
       base:

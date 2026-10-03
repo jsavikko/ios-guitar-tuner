@@ -1,25 +1,22 @@
 import SwiftUI
 
-// Tokens from docs/DESIGN.md §1 and §6. Move to the asset catalog once dark mode is designed.
+// Tokens from docs/DESIGN.md §1, with light and dark variants in Assets.xcassets (dark mapping: DESIGN.md §5, adjusted
+// where a contrast check failed). `tunerOn*` are text on the state fills and stay the same in both themes;
+// `tunerInTuneText` is the green to use for text, lighter than the fill in dark mode.
 extension Color {
-    static let tunerBackground = Color(hex: 0xFDFCFD)
-    static let tunerInk = Color(hex: 0x0F0F0F)
-    static let tunerInTune = Color(hex: 0x007A5E)
-    static let tunerOffPitch = Color(hex: 0xFF8064)
-    static let tunerSurface = Color(hex: 0xE1DCD7)
-    static let tunerTickMinor = Color(hex: 0xC4B8AB)
-    static let tunerTextSecondary = Color(hex: 0x505A5F)
-    static let tunerTextTertiary = Color(hex: 0x3F474B)
-    static let tunerInactive = Color(hex: 0x767676)
-    static let tunerInTuneBand = Color(hex: 0x007A5E).opacity(0.14)
-
-    init(hex: UInt32) {
-        self.init(
-            red: Double((hex >> 16) & 0xFF) / 255,
-            green: Double((hex >> 8) & 0xFF) / 255,
-            blue: Double(hex & 0xFF) / 255
-        )
-    }
+    static let tunerBackground = Color("tunerBackground")
+    static let tunerInk = Color("tunerInk")
+    static let tunerInTune = Color("tunerInTune")
+    static let tunerOffPitch = Color("tunerOffPitch")
+    static let tunerInTuneText = Color("tunerInTuneText")
+    static let tunerOnInTune = Color("tunerOnInTune")
+    static let tunerOnOffPitch = Color("tunerOnOffPitch")
+    static let tunerSurface = Color("tunerSurface")
+    static let tunerTickMinor = Color("tunerTickMinor")
+    static let tunerTextSecondary = Color("tunerTextSecondary")
+    static let tunerTextTertiary = Color("tunerTextTertiary")
+    static let tunerInactive = Color("tunerInactive")
+    static let tunerInTuneBand = Color("tunerInTuneBand")
 }
 
 enum TunerFont {

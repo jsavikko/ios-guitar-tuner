@@ -94,7 +94,7 @@ struct TunerView: View {
         let text = TunerText.status(state) ?? "In tune"
         Text(text)
             .font(TunerFont.status).tracking(0.42)
-            .foregroundStyle(state == .inTune ? Color.tunerBackground : Color.tunerInk)
+            .foregroundStyle(state == .inTune ? Color.tunerOnInTune : Color.tunerOnOffPitch)
             .padding(.horizontal, 16).frame(height: 32)
             .background(Capsule().fill(state == .inTune ? Color.tunerInTune : Color.tunerOffPitch))
             .opacity(state == .noSignal ? 0 : 1)
@@ -126,7 +126,7 @@ struct TunerView: View {
             VStack(spacing: 4) {
                 Text(note.description).font(TunerFont.stringNote)
                 Text("\(number)").font(TunerFont.stringNumber).tracking(0.33)
-                RoundedRectangle(cornerRadius: 2).fill(tuned ? Color.tunerInTune : .clear).frame(width: 16, height: 3)
+                RoundedRectangle(cornerRadius: 2).fill(tuned ? Color.tunerInTuneText : .clear).frame(width: 16, height: 3)
             }
             .frame(maxWidth: .infinity).frame(height: 64)
             .foregroundStyle(selected ? Color.tunerBackground : Color.tunerInk)

@@ -77,7 +77,7 @@ struct LibrarySheet: View {
                 Text(instrument.tuning.strings.map(\.description).joined(separator: " "))
                     .font(TunerFont.chip).tracking(0.39).foregroundStyle(Color.tunerTextSecondary)
                 Text(note.text).font(TunerFont.chip)
-                    .foregroundStyle(isShared(note) ? Color.tunerInTune : Color.tunerTextSecondary)
+                    .foregroundStyle(isShared(note) ? Color.tunerInTuneText : Color.tunerTextSecondary)
             }
             Spacer(minLength: 8)
             Button {

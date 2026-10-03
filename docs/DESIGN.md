@@ -220,9 +220,27 @@ Initial library (A4 = 440 Hz):
 
 ---
 
-## 5. Dark mode (not yet designed)
+## 5. Dark mode
 
-Proposed mapping, to be confirmed in design: `background` → `#0F0F0F`, `ink` → `#FDFCFD`, `surface` → `#2A2826`, `tickMinor` → `#5C554E`, `textSecondary` → `#A7AEB2`. Keep `inTune` and `offPitch` but check contrast for text on them.
+Follows the system setting. Colors live in `App/Assets.xcassets` with light and dark variants; run `python3 tools/check_contrast.py` after changing any of them.
+
+| Token | Light | Dark | Note |
+| --- | --- | --- | --- |
+| `background` | `#FDFCFD` | `#0F0F0F` | |
+| `ink` | `#0F0F0F` | `#FDFCFD` | selected fills swap with it |
+| `surface` | `#E1DCD7` | `#2A2826` | |
+| `tickMinor` | `#C4B8AB` | `#766D64` | proposed `#5C554E` was 2.6:1; 3:1 needed |
+| `textSecondary` | `#505A5F` | `#A7AEB2` | |
+| `textTertiary` | `#3F474B` | `#C3C9CC` | |
+| `inactive` | `#767676` | `#8E8E8E` | |
+| `inTune` | `#007A5E` | `#007A5E` | fills (status pill, toggle) |
+| `inTuneText` | `#007A5E` | `#34C79F` | green text, needle, tuned marker; `inTune` is only 3.6:1 on dark |
+| `offPitch` | `#FF8064` | `#FF8064` | |
+| `onInTune` | `#FDFCFD` | `#FDFCFD` | text on `inTune`; does not swap |
+| `onOffPitch` | `#0F0F0F` | `#0F0F0F` | text on `offPitch`; `ink` would be 2.4:1 in dark |
+| `inTuneBand` | `inTune` 14% | `inTune` 40% | ±3 cent zone; 14% is invisible on dark |
+
+Light-mode exceptions inherited from the palette in §1: `offPitch` and `tickMinor` on `background` are below 3:1. The meter never relies on them alone (position, label and cents text carry the state).
 
 ---
 
