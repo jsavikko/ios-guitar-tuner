@@ -1,5 +1,7 @@
 # Third-party components
 
+The project's own code is MIT-licensed (`LICENSE`). The components below keep their own licenses.
+
 Audited at milestone 4. The app has **no third-party code dependencies**: no Swift packages, CocoaPods or Carthage, and pitch detection is written in-house on Accelerate (`PitchEngine`).
 
 ## Bundled in the app

@@ -14,7 +14,7 @@ Verified here: Release build for the iOS device SDK compiles (unsigned); bundle 
 
 ## Open source
 
-- [ ] **You:** choose a license and add `LICENSE` (nothing is added yet). Recommendation: **Apache-2.0** (or MIT if you prefer brevity). Both work with App Store distribution; Apache-2.0 adds an explicit patent grant. Avoid GPL/AGPL for an App Store app, because the App Store terms conflict with the GPL; MPL-2.0 is the copyleft option that does work if you want modifications to the files themselves kept open.
+- License: **MIT** (`LICENSE`, copyright 2026 Janne Savikko). Compatible with App Store distribution. If the copyright holder should be Futurice instead, change the name in `LICENSE`.
 - [ ] **You:** before making the repository public, check with Futurice who owns the code and whether the Futurice name and green may be used (see `docs/THIRD_PARTY.md`).
 - [ ] Add the Manrope OFL text and notice (TODO in `docs/THIRD_PARTY.md`).
 - Third-party components: only Manrope (OFL 1.1), documented in `docs/THIRD_PARTY.md`.
