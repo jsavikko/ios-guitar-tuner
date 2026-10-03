@@ -1,20 +1,155 @@
 {
   "instruments": [
-    { "id": "classical-guitar", "name": "Classical guitar (nylon)", "shortName": "Classical (nylon)", "family": "guitar", "section": "Guitars",
-      "tuning": { "name": "Standard", "strings": ["E2", "A2", "D3", "G3", "B3", "E4"] }, "addedByDefault": true },
-    { "id": "steel-acoustic", "name": "Steel-string acoustic", "shortName": "Steel-string", "family": "guitar", "section": "Guitars",
-      "tuning": { "name": "Standard", "strings": ["E2", "A2", "D3", "G3", "B3", "E4"] }, "addedByDefault": true },
-    { "id": "electric-guitar", "name": "Electric guitar", "shortName": "Electric", "family": "guitar", "section": "Guitars",
-      "tuning": { "name": "Standard", "strings": ["E2", "A2", "D3", "G3", "B3", "E4"] }, "addedByDefault": true },
-    { "id": "guitalele", "name": "Guitalele", "shortName": "Guitalele", "family": "guitar", "section": "Guitars",
-      "tuning": { "name": "Standard", "strings": ["A2", "D3", "G3", "C4", "E4", "A4"] }, "addedByDefault": true },
-    { "id": "guitar-7", "name": "7-string guitar", "shortName": "7-string guitar", "family": "guitar", "section": "Guitars",
-      "tuning": { "name": "Standard", "strings": ["B1", "E2", "A2", "D3", "G3", "B3", "E4"] }, "quickAddLabel": "7-string guitar" },
-    { "id": "bass-4", "name": "Bass guitar (4-string)", "shortName": "Bass", "family": "bass", "section": "Other stringed",
-      "tuning": { "name": "Standard", "strings": ["E1", "A1", "D2", "G2"] }, "quickAddLabel": "Bass (4-string)" },
-    { "id": "ukulele-soprano", "name": "Ukulele (soprano)", "shortName": "Ukulele", "family": "ukulele", "section": "Other stringed",
-      "tuning": { "name": "Standard", "strings": ["G4", "C4", "E4", "A4"] }, "quickAddLabel": "Ukulele" },
-    { "id": "mandolin", "name": "Mandolin", "shortName": "Mandolin", "family": "mandolin", "section": "Other stringed",
-      "tuning": { "name": "Standard", "strings": ["G3", "D4", "A4", "E5"] } }
+    {
+      "id": "classical-guitar",
+      "name": "Classical guitar (nylon)",
+      "shortName": "Classical (nylon)",
+      "family": "guitar",
+      "section": "Guitars",
+      "tuning": {
+        "name": "Standard",
+        "strings": [
+          "E2",
+          "A2",
+          "D3",
+          "G3",
+          "B3",
+          "E4"
+        ]
+      },
+      "addedByDefault": true,
+      "groupName": "Guitar"
+    },
+    {
+      "id": "steel-acoustic",
+      "name": "Steel-string acoustic",
+      "shortName": "Steel-string",
+      "family": "guitar",
+      "section": "Guitars",
+      "tuning": {
+        "name": "Standard",
+        "strings": [
+          "E2",
+          "A2",
+          "D3",
+          "G3",
+          "B3",
+          "E4"
+        ]
+      },
+      "addedByDefault": true,
+      "groupName": "Guitar"
+    },
+    {
+      "id": "electric-guitar",
+      "name": "Electric guitar",
+      "shortName": "Electric",
+      "family": "guitar",
+      "section": "Guitars",
+      "tuning": {
+        "name": "Standard",
+        "strings": [
+          "E2",
+          "A2",
+          "D3",
+          "G3",
+          "B3",
+          "E4"
+        ]
+      },
+      "addedByDefault": true,
+      "groupName": "Guitar"
+    },
+    {
+      "id": "guitalele",
+      "name": "Guitalele",
+      "shortName": "Guitalele",
+      "family": "guitar",
+      "section": "Guitars",
+      "tuning": {
+        "name": "Standard",
+        "strings": [
+          "A2",
+          "D3",
+          "G3",
+          "C4",
+          "E4",
+          "A4"
+        ]
+      },
+      "addedByDefault": true,
+      "groupName": "Guitar"
+    },
+    {
+      "id": "guitar-7",
+      "name": "7-string guitar",
+      "shortName": "7-string guitar",
+      "family": "guitar",
+      "section": "Guitars",
+      "tuning": {
+        "name": "Standard",
+        "strings": [
+          "B1",
+          "E2",
+          "A2",
+          "D3",
+          "G3",
+          "B3",
+          "E4"
+        ]
+      },
+      "quickAddLabel": "7-string guitar",
+      "groupName": "Guitar"
+    },
+    {
+      "id": "bass-4",
+      "name": "Bass guitar (4-string)",
+      "shortName": "Bass",
+      "family": "bass",
+      "section": "Other stringed",
+      "tuning": {
+        "name": "Standard",
+        "strings": [
+          "E1",
+          "A1",
+          "D2",
+          "G2"
+        ]
+      },
+      "quickAddLabel": "Bass (4-string)"
+    },
+    {
+      "id": "ukulele-soprano",
+      "name": "Ukulele (soprano)",
+      "shortName": "Ukulele",
+      "family": "ukulele",
+      "section": "Other stringed",
+      "tuning": {
+        "name": "Standard",
+        "strings": [
+          "G4",
+          "C4",
+          "E4",
+          "A4"
+        ]
+      },
+      "quickAddLabel": "Ukulele"
+    },
+    {
+      "id": "mandolin",
+      "name": "Mandolin",
+      "shortName": "Mandolin",
+      "family": "mandolin",
+      "section": "Other stringed",
+      "tuning": {
+        "name": "Standard",
+        "strings": [
+          "G3",
+          "D4",
+          "A4",
+          "E5"
+        ]
+      }
+    }
   ]
 }

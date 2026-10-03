@@ -33,9 +33,11 @@ public struct Instrument: Codable, Hashable, Identifiable, Sendable {
     public var addedByDefault: Bool
     /// Label for the Add page's quick-add chips; nil = not offered there.
     public var quickAddLabel: String?
+    /// Title of a shared page, e.g. "Guitar" for three guitars. Defaults to the capitalised family.
+    public var groupName: String
 
     public init(id: String, name: String, shortName: String, family: String, section: String, tuning: Tuning,
-                addedByDefault: Bool = false, quickAddLabel: String? = nil) {
+                addedByDefault: Bool = false, quickAddLabel: String? = nil, groupName: String? = nil) {
         self.id = id
         self.name = name
         self.shortName = shortName
@@ -44,10 +46,11 @@ public struct Instrument: Codable, Hashable, Identifiable, Sendable {
         self.tuning = tuning
         self.addedByDefault = addedByDefault
         self.quickAddLabel = quickAddLabel
+        self.groupName = groupName ?? family.capitalized
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, shortName, family, section, tuning, addedByDefault, quickAddLabel
+        case id, name, shortName, family, section, tuning, addedByDefault, quickAddLabel, groupName
     }
 
     public init(from decoder: Decoder) throws {
@@ -60,7 +63,8 @@ public struct Instrument: Codable, Hashable, Identifiable, Sendable {
             section: try c.decode(String.self, forKey: .section),
             tuning: try c.decode(Tuning.self, forKey: .tuning),
             addedByDefault: try c.decodeIfPresent(Bool.self, forKey: .addedByDefault) ?? false,
-            quickAddLabel: try c.decodeIfPresent(String.self, forKey: .quickAddLabel)
+            quickAddLabel: try c.decodeIfPresent(String.self, forKey: .quickAddLabel),
+            groupName: try c.decodeIfPresent(String.self, forKey: .groupName)
         )
     }
 }
