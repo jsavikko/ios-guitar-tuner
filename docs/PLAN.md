@@ -125,14 +125,19 @@ Later, unscheduled: Home Screen widget and Shortcuts/App Intents ("Tune my guita
 - A banner slides in below the top bar: "Sounds like Drop D (Electric). Switch" with the whole banner tappable. Tapping jumps to that page and selects the matching string. A small close button dismisses it.
 - It never appears when the played note belongs to the current page's strings, which is why guitar and guitalele (many shared notes) don't fight each other.
 - After a dismissal that page isn't suggested again for 30 seconds; the banner auto-hides after 6 seconds without a match.
-- Settings (My instruments > Switching): the existing "Follow what I play" toggle enables suggestions; a new indented toggle "Jump automatically" (default off) skips the banner and switches directly, with a short "Switched to Drop D" toast so it never feels like a glitch. Both default off, as in DESIGN.md today. Open question: whether suggestions should default on once alternate tunings exist; the banner is unobtrusive enough to consider it.
+- The banner never switches pages by itself: only a tap does. Suggestions are off until the user turns on "Follow what I play"; the exact default is the open question below.
+- Settings (My instruments > Switching) gets two toggle rows, each with the usual two-line help text under the label:
+  - "Follow what I play": "Suggests the page whose strings match the note you play. You choose whether to switch."
+  - "Jump automatically" (indented, only available while the row above is on, default off): "Switches pages without asking. It can jump by mistake when instruments share notes or you play open strings between tunings. Off keeps the banner."
+- After an automatic jump a short toast, "Switched to Drop D · Undo", lets the user go back with one tap.
+- Open question: whether suggestions should default on once alternate tunings exist; the banner is unobtrusive enough to consider it. Automatic jumping stays off by default regardless.
 
 **Technical:**
 - Pure `PageMatcher`: given a stable detected frequency and the pages, return the page whose strings contain the pitch within ±40 cents, preferring pages with more matches; nothing if the current page matches.
 - Stability: require the same match for at least 4 consecutive tracker readings (about 300 ms) with clarity above the display threshold, so a transient doesn't trigger it.
 - While the feature is on, the detector's search range is the union of all pages' strings (currently only the current page's), with fixtures for octave errors in the wider range. Detection already runs only on the visible tuner page, never on the Add page.
 
-**Tasks:** (1) `PageMatcher` with tests, including the shared-note cases; (2) wide search range and octave fixtures; (3) engine hook with stability and cool-down; (4) banner view and jump; (5) auto-jump toggle and toast; (6) settings wiring and VoiceOver announcement of the banner.
+**Tasks:** (1) `PageMatcher` with tests, including the shared-note cases; (2) wide search range and octave fixtures; (3) engine hook with stability and cool-down; (4) banner view and jump; (5) auto-jump toggle, its warning help text, and the undo toast; (6) settings wiring and VoiceOver announcement of the banner.
 
 **Gate:** with Standard guitar and a Drop D electric, plucking the drop-D string on the Guitar page shows the banner and one tap lands on the right page and string; plucking any standard string shows nothing.
 
