@@ -222,6 +222,8 @@ Initial library (A4 = 440 Hz):
 
 ## 5. Dark mode
 
+Status: confirmed. TODO: light-mode contrast of `offPitch` and `tickMinor` is below 3:1 (see below and `docs/RELEASE.md`).
+
 Follows the system setting. Colors live in `App/Assets.xcassets` with light and dark variants; run `python3 tools/check_contrast.py` after changing any of them.
 
 | Token | Light | Dark | Note |

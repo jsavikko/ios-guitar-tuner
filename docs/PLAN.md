@@ -96,5 +96,5 @@ After v1: alternate tunings per instrument, follow-what-I-play, widget and Short
 - **Noisy rooms.** The iPhone mic picks up everything. Mitigation: the RMS gate and clarity threshold; consider a clip-on pickup mode later.
 - **Grouping surprises.** A user may expect their electric to keep its own page. The library row explains the merge before it happens, and the grouping toggle undoes it.
 - **Does instrument type matter beyond tuning?** Nylon and steel strings differ in harmonic content. Worth testing whether one detector profile handles both; if not, a per-instrument profile can stay inside a shared page.
-- **Open:** free, paid, or freemium? This affects whether more instruments are a paid add-on.
+- **Decided:** free and open source (Oct 2026). No paid add-ons, so more instruments stay plain data in the bundled library. License: see `docs/RELEASE.md`.
 - **Open:** iOS 17 minimum, or iOS 18 to use the newest SwiftUI and SwiftData features?
