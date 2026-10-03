@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Working rules
+
+- Follow docs/PLAN.md and implement one roadmap milestone at a time.
+- propose a short task list for each milestone first. Each item should become roughly one commit.
+- before starting the next milestone, review the task list. Update it if needed. Also, if milestones need to be modified (added, changed, removed, re-ordered), do that and notify about it.
+- Commit after each self-contained piece of work, with a clear message (e.g. "Add MPM pitch detector with sine-wave tests").
+- Run the unit tests before every commit and don't commit failing code.
+- Don't push to any remote unless asked
+
+## Project status
+
+Pre-code. The repo has only planning docs; there is no Xcode project, build setup, or tests yet. Once a project exists, add the actual build/test commands here (e.g. `xcodebuild test -scheme … -only-testing:…` for a single test).
+
+- `docs/PLAN.md`: product scope, instrument model, audio pipeline, app structure, milestones, open questions.
+- `docs/DESIGN.md`: **source of truth for UI**: tokens, exact measurements, copy strings, behavior rules, accessibility. Where it disagrees with the PNGs in `docs/design/`, DESIGN.md wins. Use its exact copy text (e.g. hints, status labels) and values, don't approximate.
+
+Build in milestone order from PLAN.md: (1) pitch engine with fixture tests, (2) single hard-coded Guitar page, (3) instrument data model + pager, (4) polish. Each milestone has a gate defined there.
+
+## Stack constraints
+
+- Native Swift + SwiftUI, iOS 17+ (iOS 18 is an open question). No third-party dependencies in the audio path; pitch detection is written in-house on AVAudioEngine + Accelerate (`vDSP`).
+- Font: Manrope (Regular/Medium/Bold TTFs bundled, registered under `UIAppFonts`). Color/font starter code is in DESIGN.md §6; move colors to the asset catalog once dark mode is designed.
+
+## Architecture (planned)
+
+**Instrument model: three distinct concepts.**
+- `Instrument`: what the user owns (name, family, tuning, optional detection profile).
+- `Tuning`: ordered string pitches as note+octave (e.g. E2). Frequencies are always computed as `440 × 2^(n/12)` with a configurable A4 reference (432–446 Hz); never hard-code Hz.
+- `TunerPage`: **derived, never stored.** Pages are the user's instruments grouped by the tuning's exact pitch list. Two instruments share a page only if every string matches; retuning one moves it to another page automatically. A "Group identical tunings" setting off = one page per instrument. A group of guitars is named "Guitar"; a single instrument uses its short name.
+- New instruments/tunings must be pure data (bundled library is JSON; user data in SwiftData), with no code changes.
+
+**Audio pipeline (off main thread):** `AVAudioSession` `.measurement` mode → `AVAudioEngine` tap at 48 kHz, 1024-sample buffers → ring buffer, analyze latest 4096 samples → RMS noise gate → MPM or YIN via FFT autocorrelation with parabolic interpolation, search range limited to the current page (~60–1400 Hz) to avoid octave errors → median of 3–5 readings + light exponential smoothing, clarity threshold gates display → cents = `1200 × log2(f / f_target)`.
+
+**Components:** `AudioCaptureService` (session, permissions, interruptions/route changes), `PitchDetector` (pure function, unit-tested with generated sines and recorded pluck fixtures), `TunerViewModel` (`@Observable`, ~30 Hz updates), `InstrumentStore` (SwiftData + bundled JSON library). Views: `TabView(.page)` pager with a fixed "Add instrument" page last, library as `.sheet`, My instruments as full-screen modal, meter via `Canvas`/Shapes.
+
+## Key behavior rules
+
+- In tune = |cents| ≤ 3; flat < −3; sharp > +3. Target accuracy ±1 cent, stable reading within 150 ms.
+- Auto mode: target = nearest string on the page, selection follows it. Manual: target = tapped string, detection never changes selection.
+- Below noise gate: hide needle head, show "—", hint "Play a string."
+- State must never rely on color alone (needle position, label, and cents text all carry it).
+- Use a true minus sign (−) in displayed cents. One light haptic on entering the in-tune zone, no repeat until it leaves.
+- Tests must assert ±1 cent on steady notes and no octave errors on low E (82.41 Hz).
