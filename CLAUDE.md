@@ -15,6 +15,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Milestone 1 (pitch engine) in progress. `PitchEngine` is a Swift package at the repo root (`Sources/PitchEngine`, `Tests/PitchEngineTests`); `App/` is a thin harness app whose Xcode project is generated from `project.yml` (not committed).
 
+**Open M1 gate item:** real pluck recordings + on-device test not yet done (fixtures are synthetic). Remind the user at the end of M2 and before M3.
+
 Commands:
 - All tests: `swift test`
 - One test: `swift test --filter PitchDetectorTests/lowEHasNoOctaveError`
