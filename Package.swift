@@ -6,9 +6,12 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "PitchEngine", targets: ["PitchEngine"]),
+        .library(name: "TunerCore", targets: ["TunerCore"]),
     ],
     targets: [
         .target(name: "PitchEngine"),
         .testTarget(name: "PitchEngineTests", dependencies: ["PitchEngine"]),
+        .target(name: "TunerCore", dependencies: ["PitchEngine"]),
+        .testTarget(name: "TunerCoreTests", dependencies: ["TunerCore"]),
     ]
 )
