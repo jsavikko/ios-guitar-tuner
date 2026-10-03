@@ -16,11 +16,14 @@ targets:
         product: PitchEngine
       - package: PitchEngine
         product: TunerCore
+    info:
+      path: App/Info.plist
+      properties:
+        UIAppFonts: [Manrope.ttf]
+        NSMicrophoneUsageDescription: "The microphone is used to hear the string you play and show how far it is from tune."
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.futurice.guitartuner
         SWIFT_VERSION: "6.0"
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "The microphone is used to hear the string you play and show how far it is from tune."
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

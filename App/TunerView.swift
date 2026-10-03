@@ -79,6 +79,8 @@ struct TunerView: View {
                 Text(String(d.targetNote.octave))
                     .font(TunerFont.octave).foregroundStyle(Color.tunerTextSecondary).padding(.top, 14)
             }
+            // Manrope's 120 pt line box carries ~20 pt of air above and below the glyph; trim it to match the design's gaps.
+            .padding(.top, -24).padding(.bottom, -20)
             .opacity(d.state == .noSignal ? 0.35 : 1)
             Text(TunerText.frequencyLine(frequency: d.frequency, target: d.targetFrequency))
                 .font(TunerFont.freqLine).monospacedDigit().foregroundStyle(Color.tunerTextSecondary)

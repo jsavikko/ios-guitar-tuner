@@ -35,7 +35,7 @@ final class TunerViewModel {
     func start() {
         #if DEBUG
         // `-demoHz 84.5` feeds a fixed frequency instead of the microphone, for screenshots in the simulator.
-        if let demo = UserDefaults.standard.object(forKey: "demoHz") as? Double {
+        if let demo = UserDefaults.standard.string(forKey: "demoHz").flatMap(Double.init) {
             receive(frequency: demo)
             return
         }
