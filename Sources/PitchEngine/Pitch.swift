@@ -58,3 +58,18 @@ public struct Note: Hashable, Sendable, CustomStringConvertible {
         return Note(pitchClass: ((fromC0 % 12) + 12) % 12, octave: Int((Double(fromC0) / 12).rounded(.down)))
     }
 }
+
+extension Note: Codable {
+    public init(from decoder: Decoder) throws {
+        let text = try decoder.singleValueContainer().decode(String.self)
+        guard let note = Note(text) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Invalid note name: \(text)"))
+        }
+        self = note
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(description)
+    }
+}

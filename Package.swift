@@ -11,7 +11,7 @@ let package = Package(
     targets: [
         .target(name: "PitchEngine"),
         .testTarget(name: "PitchEngineTests", dependencies: ["PitchEngine"]),
-        .target(name: "TunerCore", dependencies: ["PitchEngine"]),
+        .target(name: "TunerCore", dependencies: ["PitchEngine"], resources: [.process("Resources")]),
         .testTarget(name: "TunerCoreTests", dependencies: ["TunerCore"]),
     ]
 )
