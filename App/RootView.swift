@@ -8,13 +8,14 @@ struct RootView: View {
     @State private var selection = 0
     @State private var showMyInstruments = false
     @State private var showLibrary = false
+    @State private var showSettings = false
 
     var body: some View {
         let pages = store.pages
         VStack(spacing: 0) {
             TabView(selection: $selection) {
                 ForEach(pages.indices, id: \.self) { index in
-                    TunerView(page: pages[index], engine: engine) { showMyInstruments = true }
+                    TunerView(page: pages[index], engine: engine, onMyInstruments: { showMyInstruments = true }, onSettings: { showSettings = true })
                         .tag(index)
                 }
                 AddPage(store: store, onMyInstruments: { showMyInstruments = true }, onBrowse: { showLibrary = true })
@@ -25,6 +26,7 @@ struct RootView: View {
         }
         .background(Color.tunerBackground.ignoresSafeArea())
         .sheet(isPresented: $showLibrary) { LibrarySheet(store: store) }
+        .sheet(isPresented: $showSettings) { SettingsSheet(store: store) }
         .fullScreenCover(isPresented: $showMyInstruments) { MyInstrumentsView(store: store) }
         .onAppear {
             selection = store.launchPageIndex
@@ -35,6 +37,10 @@ struct RootView: View {
             engine.sync(pages: newPages, referenceA4: store.settings.referenceA4)
             selection = min(selection, newPages.count)
             activate(selection, pages: newPages)
+        }
+        .onChange(of: store.settings.referenceA4) { _, reference in
+            engine.sync(pages: pages, referenceA4: reference)
+            activate(selection, pages: pages)
         }
         .onChange(of: selection) { _, new in
             activate(new, pages: pages)

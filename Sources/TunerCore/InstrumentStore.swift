@@ -37,6 +37,9 @@ public struct TunerSettings: Equatable, Sendable {
     public var lastPageID: String?
     public var pageOrder: [String] = []
     public var referenceA4 = Pitch.defaultReferenceA4
+
+    /// Allowed A4 reference, in Hz.
+    public static let referenceA4Range = 432.0...446.0
 }
 
 /// The user's instruments and settings (SwiftData) on top of the bundled library (JSON).
@@ -120,7 +123,7 @@ public final class InstrumentStore {
         stored.openLastUsedPage = next.openLastUsedPage
         stored.lastPageID = next.lastPageID
         stored.pageOrder = next.pageOrder
-        stored.referenceA4 = next.referenceA4
+        stored.referenceA4 = min(max(next.referenceA4, TunerSettings.referenceA4Range.lowerBound), TunerSettings.referenceA4Range.upperBound)
         try save()
     }
 

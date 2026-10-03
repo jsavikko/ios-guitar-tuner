@@ -6,6 +6,7 @@ struct TunerView: View {
     let page: TunerPage
     let engine: TunerEngine
     var onMyInstruments: () -> Void = {}
+    var onSettings: () -> Void = {}
 
     private var tuningName: String { "\(page.tuning.name.uppercased()) · \(page.tuning.letters)" }
 
@@ -40,12 +41,11 @@ struct TunerView: View {
                 .foregroundStyle(Color.tunerTextSecondary)
             }
             Spacer()
-            iconButton("slider.horizontal.3", label: "Tuner settings")
+            iconButton("slider.horizontal.3", label: "Tuner settings", action: onSettings)
         }
     }
 
     private func iconButton(_ symbol: String, label: String, action: @escaping () -> Void = {}) -> some View {
-        // Settings is wired up in milestone 4.
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 20, weight: .regular)).frame(width: 44, height: 44)
         }

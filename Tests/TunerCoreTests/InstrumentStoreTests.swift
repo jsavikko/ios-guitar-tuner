@@ -99,4 +99,15 @@ struct InstrumentStoreTests {
         #expect(store.groupingNote(for: store.library["electric-guitar"]!) == .sharesPage(others: 2))
         #expect(store.groupingNote(for: store.library["mandolin"]!) == .wouldAddNewPage)
     }
+
+    @Test func referenceA4IsClampedAndPersisted() throws {
+        let (store, container) = try makeStore()
+        try store.update { $0.referenceA4 = 432 }
+        #expect(store.settings.referenceA4 == 432)
+        try store.update { $0.referenceA4 = 400 }
+        #expect(store.settings.referenceA4 == 432)
+        try store.update { $0.referenceA4 = 500 }
+        #expect(store.settings.referenceA4 == 446)
+        #expect(try makeStore(container: container).0.settings.referenceA4 == 446)
+    }
 }
