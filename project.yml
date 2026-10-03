@@ -13,6 +13,9 @@ targets:
     sources: [App]
     dependencies:
       - package: PitchEngine
+        product: PitchEngine
+      - package: PitchEngine
+        product: TunerCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.futurice.guitartuner
