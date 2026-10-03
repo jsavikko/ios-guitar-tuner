@@ -25,6 +25,7 @@ public final class StoredSettings {
     public var lastPageID: String?
     public var pageOrder: [String] = []
     public var referenceA4 = 440.0
+    public var keepScreenOn = true
 
     public init() {}
 }
@@ -37,6 +38,8 @@ public struct TunerSettings: Equatable, Sendable {
     public var lastPageID: String?
     public var pageOrder: [String] = []
     public var referenceA4 = Pitch.defaultReferenceA4
+    /// Keep the screen from locking while a tuner page is listening.
+    public var keepScreenOn = true
 
     /// Allowed A4 reference, in Hz.
     public static let referenceA4Range = 432.0...446.0
@@ -122,6 +125,7 @@ public final class InstrumentStore {
         stored.followWhatIPlay = next.followWhatIPlay
         stored.openLastUsedPage = next.openLastUsedPage
         stored.lastPageID = next.lastPageID
+        stored.keepScreenOn = next.keepScreenOn
         stored.pageOrder = next.pageOrder
         stored.referenceA4 = min(max(next.referenceA4, TunerSettings.referenceA4Range.lowerBound), TunerSettings.referenceA4Range.upperBound)
         try save()
@@ -167,6 +171,6 @@ public final class InstrumentStore {
         let s = try storedSettings()
         settings = TunerSettings(groupIdenticalTunings: s.groupIdenticalTunings, followWhatIPlay: s.followWhatIPlay,
                                  openLastUsedPage: s.openLastUsedPage, lastPageID: s.lastPageID, pageOrder: s.pageOrder,
-                                 referenceA4: s.referenceA4)
+                                 referenceA4: s.referenceA4, keepScreenOn: s.keepScreenOn)
     }
 }

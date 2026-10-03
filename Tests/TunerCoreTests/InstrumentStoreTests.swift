@@ -110,4 +110,11 @@ struct InstrumentStoreTests {
         #expect(store.settings.referenceA4 == 446)
         #expect(try makeStore(container: container).0.settings.referenceA4 == 446)
     }
+
+    @Test func keepScreenOnDefaultsOnAndPersists() throws {
+        let (store, container) = try makeStore()
+        #expect(store.settings.keepScreenOn)
+        try store.update { $0.keepScreenOn = false }
+        #expect(try makeStore(container: container).0.settings.keepScreenOn == false)
+    }
 }

@@ -48,6 +48,16 @@ public enum TunerText {
         }
     }
 
+    /// Message for a microphone problem, or nil when capture is fine (or not started).
+    public static func captureMessage(_ state: AudioCaptureService.State) -> String? {
+        switch state {
+        case .idle, .running: nil
+        case .permissionDenied: "Microphone access is off. Turn it on in Settings to tune."
+        case .interrupted: "Audio was interrupted. Tuning resumes when it ends."
+        case .failed: "Couldn't start the microphone. Try again."
+        }
+    }
+
     public static func tunedCount(_ tuned: Int, of total: Int) -> String { "\(tuned) of \(total) in tune" }
 
     /// Combined VoiceOver value, e.g. "E2, 0.4 cents sharp, in tune".
