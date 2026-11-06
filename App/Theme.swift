@@ -8,6 +8,8 @@ extension Color {
     static let tunerInk = Color("tunerInk")
     static let tunerInTune = Color("tunerInTune")
     static let tunerOffPitch = Color("tunerOffPitch")
+    /// Needle and head for flat/sharp: a darker orange than the pill fill so it reaches 3:1 on the light background.
+    static let tunerOffPitchGraphic = Color("tunerOffPitchGraphic")
     static let tunerInTuneText = Color("tunerInTuneText")
     static let tunerOnInTune = Color("tunerOnInTune")
     static let tunerOnOffPitch = Color("tunerOnOffPitch")

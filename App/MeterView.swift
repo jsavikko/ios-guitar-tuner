@@ -50,7 +50,7 @@ struct MeterView: View {
         // No signal hides the whole needle: a bar left at the last position would read as a stale value.
         if let cents, state != .noSignal {
             let x = CGFloat((min(max(cents, -50), 50) + 50) / 100) * width
-            let color: Color = state == .inTune ? .tunerInTuneText : .tunerOffPitch
+            let color: Color = state == .inTune ? .tunerInTuneText : .tunerOffPitchGraphic
             ZStack(alignment: .top) {
                 RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 4, height: height - 4).offset(y: 4)
                 Circle().fill(color).frame(width: 16, height: 16)

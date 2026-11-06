@@ -21,7 +21,7 @@ Verified here: Release build for the iOS device SDK compiles (unsigned); bundle 
 
 ## Design TODOs
 
-- [ ] **Check light-mode contrast:** `offPitch` (#FF8064) and `tickMinor` (#C4B8AB) on Off-white are 2.4:1 and 1.9:1, below the 3:1 guideline for graphics. Not acceptable for release (WCAG 1.4.11, and blocks the Sufficient Contrast label): fix in milestone 4a task 2 with a designer (`tools/check_contrast.py` lists them as notes).
+- [x] Light-mode contrast fixed in milestone 4a task 2 (`tickMinor` darkened, new `offPitchGraphic` for the needle, Increase Contrast variants). **You:** look at the darker ticks on a device and approve with a designer; the Orange pill is unchanged.
 - Dark palette confirmed (Oct 2026).
 
 ## Accessibility (milestone 4a, blocks TestFlight)

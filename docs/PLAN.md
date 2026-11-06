@@ -163,15 +163,17 @@ Milestones 1 to 4 make v1; each ends in something you can put on a real guitar. 
 3. **Instruments and pages (2 to 3 weeks).** Data model, bundled library with the four instruments, grouping by tuning, pager, add page, library sheet, My instruments. Gate: adding the guitalele creates a second page; adding electric does not.
 4. **Polish and release (2 weeks).** Dark mode, basic accessibility (VoiceOver reads note and cents), reference tones, settings (A4 reference), App Store assets. Implemented in code; the full accessibility conformance pass moved to 4a, which must finish before TestFlight.
 4a. **Accessibility conformance (2 to 3 weeks, release gate for v1).** Brings the app to the targets in "Accessibility and compliance". Tasks, each roughly one commit:
-    1. `docs/ACCESSIBILITY.md`: WCAG 2.2 A/AA conformance table (via WCAG2ICT), EN 301 549 clause mapping, common tasks, manual test script, accessibility statement with feedback channel. Initial statuses from an honest audit of the current build.
-    2. Contrast: remove the light-mode exceptions (`offPitch`, `tickMinor`) with a palette or outline fix, add High Contrast colour variants, extend `tools/check_contrast.py` to every pair with thresholds (4.5:1 text, 3:1 graphics); update DESIGN.md §1, §5.
-    3. Dynamic Type: scale `noteDisplay`, `octave` and meter labels, reflow layouts at AX1–AX5, Bold Text and Button Shapes support, landscape check.
-    4. VoiceOver, Voice Control, Switch Control, Full Keyboard Access: label-in-name, focus order, headings, pager and reorder alternatives (adjustable action, Move Up/Down), 44 pt targets, escape on sheets, status announcements with throttling.
-    5. Non-visual tuning feedback: haptic patterns for flat/sharp/in tune, test whether audio guidance is viable alongside the microphone.
-    6. Differentiate Without Color glyphs, Reduce Motion / Reduce Transparency / Prefer Cross-Fade fallbacks, reference tone stop control and auto-stop.
-    7. Automated checks: UI test target with `performAccessibilityAudit()` at default and AX5 sizes, light/dark, Increase Contrast; contrast script in the test run.
-    8. Manual run of the test script on a real device with each feature; record results; fix findings.
-    9. Release: Accessibility Nutrition Labels for verified features, statement published, `docs/RELEASE.md` checklist updated.
+    1. [x] `docs/ACCESSIBILITY.md`: WCAG 2.2 A/AA conformance table (via WCAG2ICT), EN 301 549 clause mapping, common tasks, manual test script, accessibility statement with feedback channel. Initial statuses from an honest audit of the current build.
+    2. [x] Contrast: remove the light-mode exceptions (`offPitch`, `tickMinor`) with a palette or outline fix, add High Contrast colour variants, extend `tools/check_contrast.py` to every pair with thresholds (4.5:1 text, 3:1 graphics); update DESIGN.md §1, §5.
+    3. [x] (Bold Text open) Dynamic Type: scale `noteDisplay`, `octave` and meter labels, reflow layouts at AX1–AX5, Bold Text and Button Shapes support, landscape check.
+    4. [x] VoiceOver, Voice Control, Switch Control, Full Keyboard Access: label-in-name, focus order, headings, pager and reorder alternatives (adjustable action, Move Up/Down), 44 pt targets, escape on sheets, status announcements with throttling.
+    5. [x] Non-visual tuning feedback: haptic patterns for flat/sharp/in tune, test whether audio guidance is viable alongside the microphone.
+    6. [x] (no auto-stop: the tone is user-started with a Stop button) Differentiate Without Color glyphs, Reduce Motion / Reduce Transparency / Prefer Cross-Fade fallbacks, reference tone stop control and auto-stop.
+    7. [x] Automated checks: UI test target with `performAccessibilityAudit()` at default and AX5 sizes, light/dark, Increase Contrast; contrast script in the test run.
+    8. [ ] Manual run of the test script on a real device with each feature; record results; fix findings.
+    9. [ ] Release: Accessibility Nutrition Labels for verified features, statement published, `docs/RELEASE.md` checklist updated.
+
+    Status (6 Nov 2026): tasks 1–7 implemented in code; 8–9 and the gate wait on a device and the maintainer, see "Open items that need the maintainer" in `docs/ACCESSIBILITY.md`. Bold Text and optional haptic guidance setting remain open.
 
     Gate: every WCAG 2.2 A and AA criterion is Supports or N/A with a reason (any Partially has a named fix or an accepted, documented exception); the audit and contrast checks pass; a daily VoiceOver user tunes all six strings unaided (real-person check, open like the M1/M2 device gates).
 
@@ -261,7 +263,7 @@ Later, unscheduled: Home Screen widget and Shortcuts/App Intents ("Tune my guita
 - **Noisy rooms.** The iPhone mic picks up everything. Mitigation: the RMS gate and clarity threshold; consider a clip-on pickup mode later.
 - **Grouping surprises.** A user may expect their electric to keep its own page. The library row explains the merge before it happens, and the grouping toggle undoes it.
 - **Does instrument type matter beyond tuning?** Nylon and steel strings differ in harmonic content. Worth testing whether one detector profile handles both; if not, a per-instrument profile can stay inside a shared page.
-- **Accessibility gaps in the current build.** Known: two light-mode colours below 3:1, fixed-size note and meter text, and a one-per-second VoiceOver value that is too slow to tune by. Milestone 4a fixes these before TestFlight; the audit in task 1 may find more.
+- **Accessibility gaps in the current build.** Found in the first audit: two light-mode colours below 3:1, fixed-size note and meter text, a label-in-name mismatch and drag-only reordering. Fixed in code in 4a tasks 2–6; still open: Bold Text support and everything that needs a device.
 - **Speech and the microphone.** VoiceOver or audio guidance played through the speaker can be picked up by the mic. Mitigate by preferring haptics, throttling announcements, and testing detection with VoiceOver on.
 - **Standards drift.** EN 301 549 is being revised towards WCAG 2.2 and Apple's Nutrition Label criteria may change; re-check both at each release and note the date in `docs/ACCESSIBILITY.md`.
 - **Open:** localization. WCAG and EN 301 549 need the language declared; v1 is English only. Decide whether to add Finnish and other languages (copy lives in TunerCore, so it is a data and string-catalog task).

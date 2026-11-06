@@ -17,7 +17,8 @@ Measurements are in points (pt) for a 390 × 844 pt iPhone screen. Respect safe 
 | `inTune` | `#007A5E` | In-tune state, positive notes, toggle on (Green) |
 | `offPitch` | `#FF8064` | Flat / sharp state (Orange) |
 | `surface` | `#E1DCD7` | Chips, cards, "Added" buttons (Cream) |
-| `tickMinor` | `#C4B8AB` | Meter ticks, sheet grabber (Stone) |
+| `tickMinor` | `#857B72` | Meter ticks, sheet grabber (Stone, darkened from `#C4B8AB` to reach 3:1, Nov 2026) |
+| `offPitchGraphic` | `#E04E26` | Needle and head for flat / sharp (darker Orange; `offPitch` stays for the status pill fill) |
 | `textSecondary` | `#505A5F` | Secondary text, hints, captions |
 | `textTertiary` | `#3F474B` | Small labels on Cream cards |
 | `inactive` | `#767676` | Inactive page dots, toggle off, dashed borders |
@@ -237,7 +238,7 @@ The tuning menu chevron (alternate tunings, milestone 5) and the "Follow what I 
 
 ## 5. Dark mode
 
-Status: confirmed. TODO: light-mode contrast of `offPitch` and `tickMinor` is below 3:1 (see below and `docs/RELEASE.md`).
+Status: confirmed. Contrast fixed in milestone 4a (see below).
 
 Follows the system setting. Colors live in `App/Assets.xcassets` with light and dark variants; run `python3 tools/check_contrast.py` after changing any of them.
 
@@ -257,7 +258,9 @@ Follows the system setting. Colors live in `App/Assets.xcassets` with light and 
 | `onOffPitch` | `#0F0F0F` | `#0F0F0F` | text on `offPitch`; `ink` would be 2.4:1 in dark |
 | `inTuneBand` | `inTune` 14% | `inTune` 40% | ±3 cent zone; 14% is invisible on dark |
 
-Light-mode exceptions inherited from the palette in §1: `offPitch` and `tickMinor` on `background` are below 3:1. The meter never relies on them alone (position, label and cents text carry the state).
+No contrast exceptions remain (milestone 4a task 2). `offPitch` (2.41:1 on Off-white) is used only as the status pill fill, where the label text (`onOffPitch`, 4.5:1+) carries the state; the needle uses `offPitchGraphic` (3.9:1). `tickMinor` is now `#857B72` (4.0:1). Every pairing is checked in four appearances (light, dark, and both with Increase Contrast) by `tools/check_contrast.py`, which fails the build on any miss.
+
+Increase Contrast variants (asset catalog "High Contrast" slots; `tickMinor`, `offPitchGraphic`, `textSecondary`, `textTertiary`, `inactive`, `inTuneText`, `inTune` (light), `inTuneBand`) are darker in light and lighter in dark so each pairing gains margin. The ±3 cent band is a supplementary backdrop: the zone is also stated by the status label and the cents text, and the needle and centre tick over it are checked at 3:1.
 
 ---
 

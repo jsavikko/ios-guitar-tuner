@@ -38,11 +38,11 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 | 1.3.5 Identify input purpose | N/A | No user-data inputs. | |
 | 1.4.1 Use of color | Supports | Status label, cents text and needle position carry the state; tuned strings also show the count text. Re-check with Differentiate Without Color. | 4a-6 adds glyphs |
 | 1.4.2 Audio control | Not yet verified | Reference tone is user-started with a Stop control; auto-stop and interaction with VoiceOver speech to be confirmed. | 4a-6 |
-| 1.4.3 Contrast (minimum) | Supports (default appearance) | `check_contrast.py` passes all text pairs. Increase Contrast variants do not exist yet. | 4a-2 |
+| 1.4.3 Contrast (minimum) | Supports | `check_contrast.py` passes all text pairs in light, dark and Increase Contrast variants. | |
 | 1.4.4 Resize text | Partially | Most text uses Dynamic Type up to AX3 (about 235% of default), which meets 200%. The note name, octave and meter labels are fixed size, and string buttons stop at xxxLarge. | 4a-3 |
 | 1.4.5 Images of text | N/A | No images of text. | |
 | 1.4.10 Reflow | Not yet verified | Tuner screen falls back to a ScrollView when it doesn't fit; other sheets unverified at AX5. | 4a-3 |
-| 1.4.11 Non-text contrast | **Does not support** | Light mode: `tunerTickMinor` on background 1.90:1, `tunerOffPitch` (needle, pill) 2.41:1; both carry meaning. The ±3 cent band (14% green) is not measured. | 4a-2 |
+| 1.4.11 Non-text contrast | Supports | Ticks `#857B72` 4.0:1 and needle `offPitchGraphic` 3.9:1 on light background; all graphics checked at 3:1 in four appearances by `tools/check_contrast.py`. The ±3 cent band is supplementary (also stated by label and cents text). Fixed in 4a task 2. | |
 | 1.4.12 Text spacing | N/A | Applies to markup text with user style overrides; not available in native views. | |
 | 1.4.13 Content on hover or focus | N/A | No hover or focus popups. | |
 
@@ -107,7 +107,7 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 | Larger Text | Partially | Fixed note/meter text; string buttons capped. |
 | Dark Interface | Supports | Light and dark colour variants exist. |
 | Differentiate Without Color Alone | Partially | State is also in text and position; no setting-aware glyphs yet. |
-| Sufficient Contrast | **Does not support** | 1.4.11 gap; no Increase Contrast variants. |
+| Sufficient Contrast | Supports | 4.5:1 text and 3:1 graphics in four appearances. Confirm visually on device. |
 | Reduced Motion | Supports | Needle easing is disabled with Reduce Motion; the pager transition is system-owned. To confirm on device. |
 | Captions, Audio Descriptions | N/A | No video or speech media; decide how to declare it per Apple's guidance at submission. |
 | Bold Text, Button Shapes, Reduce Transparency | Not yet verified | Not handled explicitly. |
