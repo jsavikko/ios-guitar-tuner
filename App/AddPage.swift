@@ -12,6 +12,15 @@ struct AddPage: View {
     }
 
     var body: some View {
+        // Scrolls instead of clipping when large text or landscape leaves too little height.
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
+        }
+        .foregroundStyle(Color.tunerInk)
+    }
+
+    private var content: some View {
         VStack(spacing: 14) {
             topBar
             Spacer(minLength: 0)
@@ -21,7 +30,6 @@ struct AddPage: View {
         }
         .padding(.horizontal, Metrics.sideMargin)
         .padding(.bottom, 12)
-        .foregroundStyle(Color.tunerInk)
     }
 
     private var topBar: some View {
@@ -31,7 +39,7 @@ struct AddPage: View {
             }
             .accessibilityLabel("My instruments")
             Spacer()
-            Text("New page").font(TunerFont.title)
+            Text("New page").font(TunerFont.title).accessibilityAddTraits(.isHeader)
             Spacer()
             Color.clear.frame(width: 44, height: 44)
         }
@@ -43,7 +51,7 @@ struct AddPage: View {
                 .frame(width: 72, height: 72)
                 .background(RoundedRectangle(cornerRadius: 12).fill(Color.tunerSurface))
                 .accessibilityHidden(true)
-            Text("Add an instrument").font(TunerFont.title)
+            Text("Add an instrument").font(TunerFont.title).accessibilityAddTraits(.isHeader)
             Text("Pick one from the library. Instruments with the same tuning share a tuner page, so your swipe stays short.")
                 .font(TunerFont.manrope(16, .regular, relativeTo: .body)).lineSpacing(5)
                 .foregroundStyle(Color.tunerTextSecondary).multilineTextAlignment(.center).frame(maxWidth: 280)
@@ -61,7 +69,7 @@ struct AddPage: View {
 
     private var quickAddSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("QUICK ADD").font(TunerFont.overline).tracking(0.96)
+            Text("QUICK ADD").font(TunerFont.overline).tracking(0.96).accessibilityAddTraits(.isHeader)
             FlowLayout(spacing: 8, alignment: .leading) {
                 ForEach(quickAdd) { instrument in
                     Button { try? store.add(instrument.id) } label: {

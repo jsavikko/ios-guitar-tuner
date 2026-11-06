@@ -228,8 +228,10 @@ The tuning menu chevron (alternate tunings, milestone 5) and the "Follow what I 
 ## 4. Accessibility
 
 - VoiceOver on the reading area reads one combined value, e.g. "E2, 0.4 cents sharp, in tune". Update it at most once per second.
-- String buttons: label "String 6, E2", with the selected trait when selected.
-- Icon-only buttons: labels "My instruments", "Tuner settings", "Close", "Play reference tone".
+- String buttons: label "E2, string 6" (visible order, so Voice Control and VoiceOver agree), with ", in tune" when tuned and the selected trait when selected.
+- Icon-only buttons: labels "My instruments", "Tuner settings", "Close". The reference tone button is named "Ref. tone" / "Stop reference tone" (contains the visible text).
+- Haptics: one light tap on entering in tune; with VoiceOver on, off-pitch strings also pulse (flat: one soft pulse, sharp: two sharp pulses, about every 0.8 s). With Differentiate Without Color on, the status pill adds ✓, ▲ (flat) or ▼ (sharp).
+- All text scales to the largest accessibility size; string buttons go three per row at accessibility sizes; landscape uses two columns.
 - Page indicator items: labels with the page name ("Guitar", "Guitalele", "Add instrument").
 - Contrast meets WCAG AA for text with the color pairings in section 1.
 - Full requirements, targets (WCAG 2.2 AA via WCAG2ICT, EN 301 549, Apple HIG and Nutrition Labels) and verification are in `docs/PLAN.md` "Accessibility and compliance"; milestone 4a implements them. This section is the minimum; where they differ, the stricter one applies. In particular the light-mode contrast exceptions in section 5 are to be removed, not kept (graphics need 3:1), and fixed-size note/meter text is to be made scalable.

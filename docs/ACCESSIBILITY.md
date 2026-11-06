@@ -5,7 +5,7 @@ Targets and rationale: `docs/PLAN.md` "Accessibility and compliance". This file 
 - **Audit basis (6 Nov 2026):** code review of `App/` and `Sources/TunerCore` at commit `3b7728c`, plus `tools/check_contrast.py`. **No on-device run yet**, so anything that needs one is "Not yet verified". Milestone 4a task 8 replaces those with real results.
 - **Standards:** WCAG 2.2 Level A and AA (includes 2.0 and 2.1) read through WCAG2ICT; EN 301 549 clauses 5, 11, 12; Apple HIG and Nutrition Labels. Clause numbers and Apple criteria are checked against the live texts before the statement is published (PLAN risk "Standards drift").
 
-Status values: **Supports**, **Partially**, **Does not support**, **N/A** (reason given), **Not yet verified** (interim; none may remain at the 4a gate).
+Status values: **Implemented, verify** (fix is in the code, needs the on-device check), **Supports**, **Partially**, **Does not support**, **N/A** (reason given), **Not yet verified** (interim; none may remain at the 4a gate).
 
 ## Common tasks
 
@@ -17,8 +17,8 @@ These are what the Nutrition Labels are judged on. Each must work with VoiceOver
 | T2 | Read note, cents, state; tune a string | One combined VoiceOver value, refreshed at most once per second. Too slow to tune by; no non-visual feedback except one light haptic on entering in tune. |
 | T3 | Select a string manually | Buttons with selected trait. |
 | T4 | Switch pages, including Add | Page indicator items are labelled buttons, so there is a non-swipe route. |
-| T5 | Add, remove, reorder instruments | "Move up"/"Move down" accessibility actions exist; touch users without assistive tech can only drag. |
-| T6 | Play and stop the reference tone | Visible label and accessible name differ (see 2.5.3). |
+| T5 | Add, remove, reorder instruments | Reorder mode with Up/Down buttons, drag, and accessibility actions. |
+| T6 | Play and stop the reference tone | Label-in-name fixed (2.5.3). |
 | T7 | Change settings | A4 stepper has label and value. Not yet verified at large text. |
 
 ## WCAG 2.2 conformance (A and AA)
@@ -31,17 +31,17 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 | --- | --- | --- | --- |
 | 1.1.1 Non-text content | Supports | Meter, ticks, pill and decorative drawing are hidden; the reading area has one label and value. Icon buttons have labels. | |
 | 1.2.1–1.2.5 Time-based media | N/A | No prerecorded or live video, no speech audio. The reference tone is a sound, not media with content. | |
-| 1.3.1 Info and relationships | Partially | Section titles ("STRINGS", page title) are not marked as headings; the Auto/Manual control has no group label. | 4a-4 |
+| 1.3.1 Info and relationships | Implemented, verify | Page titles, section titles and sheet titles carry the heading trait; Auto/Manual is a labelled group. |  |
 | 1.3.2 Meaningful sequence | Not yet verified | Reading order of the tuner screen with VoiceOver. | 4a-8 |
 | 1.3.3 Sensory characteristics | Supports | Copy names controls by name, not colour or shape (check again when milestone 5/6 copy lands). | |
-| 1.3.4 Orientation | Partially | `UISupportedInterfaceOrientations` is portrait only; portrait is not essential for a tuner. | 4a-3: support landscape, or document a justified exception |
+| 1.3.4 Orientation | Implemented, verify | Portrait and both landscape orientations supported; landscape has a two-column tuner layout and every screen scrolls when height is short. |  |
 | 1.3.5 Identify input purpose | N/A | No user-data inputs. | |
-| 1.4.1 Use of color | Supports | Status label, cents text and needle position carry the state; tuned strings also show the count text. Re-check with Differentiate Without Color. | 4a-6 adds glyphs |
+| 1.4.1 Use of color | Supports | Status label, cents text and needle position carry the state; with Differentiate Without Color the pill also shows ✓, ▲ or ▼ glyphs. |  |
 | 1.4.2 Audio control | Not yet verified | Reference tone is user-started with a Stop control; auto-stop and interaction with VoiceOver speech to be confirmed. | 4a-6 |
 | 1.4.3 Contrast (minimum) | Supports | `check_contrast.py` passes all text pairs in light, dark and Increase Contrast variants. | |
-| 1.4.4 Resize text | Partially | Most text uses Dynamic Type up to AX3 (about 235% of default), which meets 200%. The note name, octave and meter labels are fixed size, and string buttons stop at xxxLarge. | 4a-3 |
+| 1.4.4 Resize text | Implemented, verify | Note, octave and meter labels now scale (largeTitle, title, caption2 curves, shrink-to-fit on the note); layout allows up to AX5, with 3-per-row string buttons at accessibility sizes and a ScrollView fallback. |  |
 | 1.4.5 Images of text | N/A | No images of text. | |
-| 1.4.10 Reflow | Not yet verified | Tuner screen falls back to a ScrollView when it doesn't fit; other sheets unverified at AX5. | 4a-3 |
+| 1.4.10 Reflow | Implemented, verify | Tuner, Add page and Settings fall back to scrolling; My instruments and the library already scroll. UI audit runs at AX5. |  |
 | 1.4.11 Non-text contrast | Supports | Ticks `#857B72` 4.0:1 and needle `offPitchGraphic` 3.9:1 on light background; all graphics checked at 3:1 in four appearances by `tools/check_contrast.py`. The ±3 cent band is supplementary (also stated by label and cents text). Fixed in 4a task 2. | |
 | 1.4.12 Text spacing | N/A | Applies to markup text with user style overrides; not available in native views. | |
 | 1.4.13 Content on hover or focus | N/A | No hover or focus popups. | |
@@ -61,15 +61,15 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 | 2.4.3 Focus order | Not yet verified | VoiceOver and keyboard order. | 4a-8 |
 | 2.4.4 Link purpose | Supports | Buttons are named by purpose. | |
 | 2.4.5 Multiple ways | N/A | Not a set of pages. | |
-| 2.4.6 Headings and labels | Partially | No heading traits (see 1.3.1). | 4a-4 |
+| 2.4.6 Headings and labels | Implemented, verify | Heading traits added (see 1.3.1). |  |
 | 2.4.7 Focus visible | Not yet verified | Custom buttons use `.buttonStyle(.plain)`; the Full Keyboard Access focus ring needs checking. | 4a-8 |
 | 2.4.11 Focus not obscured | Supports | No sticky overlays today; revisit with the milestone 6 banner. | |
 | 2.5.1 Pointer gestures | Supports | Swiping pages has the page indicator buttons; no path-based or multi-finger gestures. | |
 | 2.5.2 Pointer cancellation | Supports | Standard SwiftUI buttons act on release. | |
-| 2.5.3 Label in name | **Does not support** | Reference tone button shows "Ref. tone" but is named "Play reference tone", so Voice Control "tap Ref. tone" doesn't match. String buttons show "E2" and a number; the name "String 6, E2" contains the note but not as one visible string. | 4a-4 |
+| 2.5.3 Label in name | Implemented, verify | Reference tone: name "Ref. tone"/"Stop reference tone" plus Voice Control input labels. Strings: "E2, string 6" matches the visible order. |  |
 | 2.5.4 Motion actuation | N/A | No motion input. | |
-| 2.5.7 Dragging movements | Partially | Reordering has Move up/Move down only as accessibility actions, so a touch user without AT has only drag. | 4a-4: edit mode with up/down buttons |
-| 2.5.8 Target size (minimum) | Supports | Buttons are 44 pt high; page indicator items are 20 × 44 pt with 4 pt spacing, which meets the 24 px spacing exception. Below Apple's 44 pt guideline horizontally. | 4a-4 widen items |
+| 2.5.7 Dragging movements | Implemented, verify | My instruments has a Reorder mode with Up and Down buttons (44 pt) on every card, besides drag and the accessibility actions. |  |
+| 2.5.8 Target size (minimum) | Supports | Page indicator items are 44 × 44 pt (28 pt wide only when more than 6 pages); other controls 44 pt. |  |
 
 ### 3 Understandable
 
@@ -93,8 +93,8 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 
 | SC | Status | Evidence / gap | Fix |
 | --- | --- | --- | --- |
-| 4.1.2 Name, role, value | Partially | Custom controls have labels and the selected trait. Auto/Manual lacks a group name. | 4a-4 |
-| 4.1.3 Status messages | Partially | The reading area has `updatesFrequently`, but microphone problems, in-tune reached and sheet changes are not announced. | 4a-4 |
+| 4.1.2 Name, role, value | Implemented, verify | Auto/Manual group named "String selection"; selected traits on strings and segments. |  |
+| 4.1.3 Status messages | Implemented, verify | Microphone problems and entering in tune are announced when VoiceOver is on (state changes only). |  |
 
 4.1.1 Parsing is obsolete in WCAG 2.2.
 
@@ -102,15 +102,16 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| VoiceOver | Partially | Labels and values exist; headings, announcements, non-visual feedback missing. |
-| Voice Control | Partially | 2.5.3 gap on the reference tone button. |
-| Larger Text | Partially | Fixed note/meter text; string buttons capped. |
+| VoiceOver | Implemented, verify | Labels, values, headings, announcements and haptic direction pulses (flat: one soft pulse; sharp: two sharp pulses; in tune: one light tap) are in; needs a real user. |
+| Voice Control | Implemented, verify | Label-in-name fixed; check with Show names / Show numbers. |
+| Larger Text | Implemented, verify | All text scales to AX5; check clipping on device. |
 | Dark Interface | Supports | Light and dark colour variants exist. |
-| Differentiate Without Color Alone | Partially | State is also in text and position; no setting-aware glyphs yet. |
+| Differentiate Without Color Alone | Implemented, verify | Glyphs in the status pill when the setting is on. |
 | Sufficient Contrast | Supports | 4.5:1 text and 3:1 graphics in four appearances. Confirm visually on device. |
-| Reduced Motion | Supports | Needle easing is disabled with Reduce Motion; the pager transition is system-owned. To confirm on device. |
+| Reduced Motion | Supports | Needle easing and the page-indicator animation are disabled with Reduce Motion; the pager transition is system-owned. To confirm on device. |
 | Captions, Audio Descriptions | N/A | No video or speech media; decide how to declare it per Apple's guidance at submission. |
-| Bold Text, Button Shapes, Reduce Transparency | Not yet verified | Not handled explicitly. |
+| Bold Text | Does not support yet | Manrope is a custom font, so the system Bold Text setting is not applied. | 
+| Button Shapes, Reduce Transparency | Not yet verified | Controls have visible outlines or fills; no transparency apart from the decorative band. |
 
 Nutrition Labels may be claimed only for rows that are Supports after the 4a manual run.
 
@@ -127,7 +128,7 @@ Clause numbers follow v3.2.1; verify against the standard text before publishing
 | 6, 7, 8, 13 Voice, video, hardware, relay | | N/A | Not provided. |
 | 9, 10 Web, non-web documents | | N/A / see 12.1 | Not a web product. |
 | 11.1–11.4 Software perceivable/operable/understandable/robust | Via WCAG A/AA | See table above | |
-| 11.5 Interoperability with assistive technology | Uses platform accessibility API | Partially | Custom controls need verification (4a-8). |
+| 11.5 Interoperability with assistive technology | Uses platform accessibility API | Implemented, verify | Custom controls need verification (4a-8). |
 | 11.6–11.7 Documented features; user preferences | Honour platform preferences | Partially | Dynamic Type, Reduce Motion honoured; Increase Contrast, Bold Text not. |
 | 12.1 Product documentation | Accessible docs | Supports | Markdown in the repository; the statement below. |
 | 12.2 Support services | Accessible support channel | **Open** | Needs a published feedback channel (4a-9). |
@@ -154,3 +155,18 @@ Automated checks (milestone 4a task 7): `performAccessibilityAudit()` UI tests, 
 Guitar Tuner aims to meet WCAG 2.2 Level AA and EN 301 549 for non-web software on iOS. **Current state:** partly conforming; known gaps are listed above and are being fixed before the first release. Last assessed: 6 Nov 2026 (code review; device testing pending).
 
 **Feedback:** to report an accessibility problem or request an alternative, open an issue in the project repository, or contact the maintainer. *(TODO: add the public issue-tracker link and contact address when the repository is public.)* Reports are acknowledged and the target response time is stated here once the channel exists.
+
+## Open items that need the maintainer
+
+Collected during milestone 4a; none can be done from the code alone.
+
+1. **On-device test run** (manual script above) with VoiceOver, Voice Control, Switch Control, Full Keyboard Access, AX5 text, Increase Contrast, Differentiate Without Color, Reduce Motion, landscape. Record results here.
+2. **Run the UI audit tests.** `UITests/AccessibilityAuditTests.swift` compiles but could not run here (the local CoreSimulator is older than Xcode's). Update Xcode/CoreSimulator, then `xcodebuild test -scheme GuitarTuner -destination 'platform=iOS Simulator,name=<device>'`, and fix findings.
+3. **Daily VoiceOver user** to tune all six strings (the 4a gate); ideally also a Deaf or hard-of-hearing musician. Check the haptic direction pulses feel distinct and whether VoiceOver speech disturbs detection.
+4. **Visual approval** of the darker meter ticks and the new `offPitchGraphic` needle colour (with a designer), and of the landscape layout.
+5. **Bold Text:** decide how to support it with Manrope (bundle a heavier weight and switch on `legibilityWeight`, or accept the gap and do not claim it).
+6. **Public feedback channel** (issue tracker link and contact) for the statement and EN 301 549 clause 12.2, once the repository is public.
+7. **Nutrition Labels:** after item 1, declare only the verified features in App Store Connect; decide how to declare Captions and Audio Descriptions (no media).
+8. **Check the live texts:** current EN 301 549 version and clause numbers, and Apple's Nutrition Label criteria, then note the date here.
+9. **Optional:** a setting to turn haptic guidance on without VoiceOver (needs a `TunerSettings` field and a toggle row; not added to avoid a model change).
+10. **Localization** decision (English only now).

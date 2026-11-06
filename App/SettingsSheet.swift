@@ -14,7 +14,7 @@ struct SettingsSheet: View {
         VStack(spacing: 0) {
             Capsule().fill(Color.tunerTickMinor).frame(width: 36, height: 5).padding(.top, 8).accessibilityHidden(true)
             HStack {
-                Text("Settings").font(TunerFont.title)
+                Text("Settings").font(TunerFont.title).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button { dismiss() } label: {
                     Text("Done").font(TunerFont.manrope(16, .bold, relativeTo: .body)).underline(true).frame(minWidth: 44, minHeight: 44)
@@ -22,8 +22,9 @@ struct SettingsSheet: View {
             }
             .padding(.horizontal, Metrics.sideMargin).padding(.top, 8)
 
+            ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("A4 REFERENCE").font(TunerFont.overline).tracking(0.96)
+                Text("A4 REFERENCE").font(TunerFont.overline).tracking(0.96).accessibilityAddTraits(.isHeader)
                 HStack(spacing: 12) {
                     stepButton("minus", label: "Lower A4 reference", enabled: reference > range.lowerBound) { set(reference - 1) }
                     Text("\(Int(reference)) Hz").font(TunerFont.manrope(32, .medium, relativeTo: .largeTitle)).monospacedDigit()
@@ -41,7 +42,7 @@ struct SettingsSheet: View {
                             .overlay(RoundedRectangle(cornerRadius: Metrics.radiusSmall).stroke(Color.tunerInk, lineWidth: 1))
                     }
                 }
-                Text("SCREEN").font(TunerFont.overline).tracking(0.96).padding(.top, 12)
+                Text("SCREEN").font(TunerFont.overline).tracking(0.96).padding(.top, 12).accessibilityAddTraits(.isHeader)
                 Toggle(isOn: Binding(get: { store.settings.keepScreenOn },
                                      set: { value in try? store.update { $0.keepScreenOn = value } })) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -52,9 +53,9 @@ struct SettingsSheet: View {
                     }
                 }
                 .tint(Color.tunerInTune)
-                Spacer()
             }
             .padding(Metrics.sideMargin)
+            }
         }
         .foregroundStyle(Color.tunerInk)
         .background(Color.tunerBackground.ignoresSafeArea())

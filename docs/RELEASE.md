@@ -26,6 +26,8 @@ Verified here: Release build for the iOS device SDK compiles (unsigned); bundle 
 
 ## Accessibility (milestone 4a, blocks TestFlight)
 
+Code work for tasks 1–7 is done; the open items for you are listed in `docs/ACCESSIBILITY.md` ("Open items that need the maintainer").
+
 - [ ] `docs/ACCESSIBILITY.md` conformance table: no WCAG 2.2 A/AA criterion left unrated or "Does not support".
 - [ ] Accessibility Inspector audit and `performAccessibilityAudit()` tests pass; `tools/check_contrast.py` passes.
 - [ ] **You:** manual script run on a real device; a daily VoiceOver user tunes all six strings unaided.

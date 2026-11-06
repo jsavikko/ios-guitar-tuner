@@ -5,6 +5,7 @@ import TunerCore
 struct PageIndicator: View {
     let pages: [TunerPage]
     @Binding var selection: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 4) {
@@ -29,9 +30,10 @@ struct PageIndicator: View {
 
     private func item<Content: View>(_ index: Int, @ViewBuilder content: () -> Content) -> some View {
         Button {
-            withAnimation(.timingCurve(0.2, 0, 0, 1, duration: 0.2)) { selection = index }
+            withAnimation(reduceMotion ? nil : .timingCurve(0.2, 0, 0, 1, duration: 0.2)) { selection = index }
         } label: {
-            content().frame(minWidth: 20, minHeight: 44).contentShape(Rectangle())
+            // 44 pt wide (Apple's minimum) while it fits; narrower only for very many pages.
+            content().frame(minWidth: pages.count > 6 ? 28 : 44, minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selection == index ? .isSelected : [])

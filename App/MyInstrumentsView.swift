@@ -7,6 +7,7 @@ struct MyInstrumentsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showLibrary = false
     @State private var draggedID: String?
+    @State private var reordering = false
 
     var body: some View {
         let pages = store.pages
@@ -14,14 +15,14 @@ struct MyInstrumentsView: View {
             topBar
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("TUNER PAGES · DRAG TO REORDER").font(TunerFont.overline).tracking(0.96)
+                    Text("TUNER PAGES · DRAG TO REORDER").font(TunerFont.overline).tracking(0.96).accessibilityAddTraits(.isHeader)
                     if pages.isEmpty {
                         Text("No instruments yet. Add one to get a tuner page.")
                             .font(TunerFont.hint).foregroundStyle(Color.tunerTextSecondary)
                     }
                     ForEach(pages) { page in card(page, in: pages) }
                     addButton
-                    Text("SWITCHING").font(TunerFont.overline).tracking(0.96).padding(.top, 8)
+                    Text("SWITCHING").font(TunerFont.overline).tracking(0.96).padding(.top, 8).accessibilityAddTraits(.isHeader)
                     toggleRow("Group identical tunings", help: "Instruments that tune the same share one page.",
                               isOn: binding(\.groupIdenticalTunings))
                     // "Follow what I play" returns in milestone 6; the setting is stored already, so it stays out of the UI until then.
@@ -33,17 +34,25 @@ struct MyInstrumentsView: View {
         .foregroundStyle(Color.tunerInk)
         .background(Color.tunerBackground.ignoresSafeArea())
         .sheet(isPresented: $showLibrary) { LibrarySheet(store: store) }
+        .accessibilityAction(.escape) { dismiss() }   // two-finger scrub closes the modal
     }
 
     private var topBar: some View {
         ZStack {
-            Text("My instruments").font(TunerFont.title)
+            Text("My instruments").font(TunerFont.title).accessibilityAddTraits(.isHeader)
             HStack {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").font(.system(size: 20)).frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Close")
                 Spacer()
+                // Button alternative to dragging (WCAG 2.5.7): shows Up/Down buttons on each card.
+                if store.pages.count > 1 {
+                    Button { reordering.toggle() } label: {
+                        Text(reordering ? "Done" : "Reorder").font(TunerFont.manrope(16, .bold, relativeTo: .body)).underline(true)
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                }
             }
         }
         .padding(.horizontal, Metrics.sideMargin - 10)
@@ -53,9 +62,17 @@ struct MyInstrumentsView: View {
 
     private func card(_ page: TunerPage, in pages: [TunerPage]) -> some View {
         HStack(alignment: .top, spacing: 0) {
-            Image(systemName: "line.3.horizontal").font(.system(size: 20))
-                .foregroundStyle(Color.tunerTextSecondary).frame(width: 28, height: 24, alignment: .center)
-                .accessibilityHidden(true)
+            if reordering, let i = pages.firstIndex(of: page) {
+                VStack(spacing: 0) {
+                    moveButton("chevron.up", label: "Move \(page.name) up", enabled: i > 0) { reorder(pages, from: i, to: i - 1) }
+                    moveButton("chevron.down", label: "Move \(page.name) down", enabled: i < pages.count - 1) { reorder(pages, from: i, to: i + 1) }
+                }
+                .padding(.leading, -6).padding(.trailing, 4)
+            } else {
+                Image(systemName: "line.3.horizontal").font(.system(size: 20))
+                    .foregroundStyle(Color.tunerTextSecondary).frame(width: 28, height: 24, alignment: .center)
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(page.name).font(TunerFont.manrope(18, .bold, relativeTo: .headline))
@@ -86,7 +103,8 @@ struct MyInstrumentsView: View {
             move(moved, onto: page.id, in: pages)
             return true
         }
-        .accessibilityElement(children: .combine)
+        // In reorder mode the Up/Down buttons must stay individually reachable.
+        .accessibilityElement(children: reordering ? .contain : .combine)
         .accessibilityLabel("\(page.name), \(page.instruments.map(\.shortName).joined(separator: ", "))")
         .accessibilityActions {
             if let i = pages.firstIndex(of: page) {
@@ -94,6 +112,14 @@ struct MyInstrumentsView: View {
                 if i < pages.count - 1 { Button("Move down") { reorder(pages, from: i, to: i + 1) } }
             }
         }
+    }
+
+    private func moveButton(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 16, weight: .bold)).frame(width: 44, height: 44)
+        }
+        .disabled(!enabled).opacity(enabled ? 1 : 0.35)
+        .accessibilityLabel(label)
     }
 
     private func move(_ id: String, onto targetID: String, in pages: [TunerPage]) {

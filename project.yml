@@ -25,7 +25,7 @@ targets:
         NSMicrophoneUsageDescription: "The microphone is used to hear the string you play and show how far it is from tune."
         UILaunchScreen:
           UIColorName: tunerBackground
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.futurice.guitartuner
@@ -33,3 +33,22 @@ targets:
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
+  GuitarTunerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: GuitarTuner
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.futurice.guitartuner.uitests
+        SWIFT_VERSION: "6.0"
+        TEST_TARGET_NAME: GuitarTuner
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  GuitarTuner:
+    build:
+      targets:
+        GuitarTuner: all
+    test:
+      targets: [GuitarTunerUITests]

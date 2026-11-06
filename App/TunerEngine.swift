@@ -27,6 +27,9 @@ final class TunerEngine {
     @ObservationIgnored private let capture = AudioCaptureService()
     @ObservationIgnored private let tonePlayer = ReferenceTonePlayer()
     @ObservationIgnored private let haptic = UIImpactFeedbackGenerator(style: .light)
+    @ObservationIgnored private let softHaptic = UIImpactFeedbackGenerator(style: .soft)
+    @ObservationIgnored private let rigidHaptic = UIImpactFeedbackGenerator(style: .rigid)
+    @ObservationIgnored private var lastPulse: ContinuousClock.Instant?
     @ObservationIgnored private var lastSignal: ContinuousClock.Instant?
     @ObservationIgnored private var lastPublish: ContinuousClock.Instant = .now - .seconds(1)
 
@@ -35,6 +38,7 @@ final class TunerEngine {
     private static let idleTimeout: Duration = .seconds(300)
     private static let holdTime: Duration = .milliseconds(350)
     private static let minPublishInterval: Duration = .milliseconds(33)
+    private static let pulseInterval: Duration = .milliseconds(800)
 
     init() {
         capture.onPitch = { [weak self] pitch in
@@ -42,7 +46,36 @@ final class TunerEngine {
             Task { @MainActor in self?.receive(frequency: frequency) }
         }
         capture.onStateChange = { [weak self] state in
-            Task { @MainActor in self?.captureState = state }
+            Task { @MainActor in
+                guard let self else { return }
+                self.captureState = state
+                // WCAG 4.1.3: a microphone problem appears without focus moving, so say it.
+                if let message = TunerText.captureMessage(state) { Self.announce(message) }
+            }
+        }
+    }
+
+    /// Posts a VoiceOver announcement. Used sparingly (state changes only): speech from the speaker can reach the microphone.
+    private static func announce(_ text: String) {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        AccessibilityNotification.Announcement(text).post()
+    }
+
+    /// Haptic guidance for tuning without looking: while VoiceOver is on and the string is off pitch, a soft single pulse
+    /// means flat (tune up) and a sharp double pulse means sharp (tune down), repeated about every 0.8 s. In tune is silent
+    /// after its one light tap. Cheap to feel, and it never talks over the microphone.
+    private func pulseDirection(for state: TuneState, now: ContinuousClock.Instant) {
+        guard UIAccessibility.isVoiceOverRunning, state == .flat || state == .sharp else { return }
+        guard lastPulse.map({ now - $0 >= Self.pulseInterval }) ?? true else { return }
+        lastPulse = now
+        if state == .flat {
+            softHaptic.impactOccurred()
+        } else {
+            rigidHaptic.impactOccurred()
+            Task { @MainActor [rigidHaptic] in
+                try? await Task.sleep(for: .milliseconds(120))
+                rigidHaptic.impactOccurred()
+            }
         }
     }
 
@@ -160,6 +193,8 @@ final class TunerEngine {
         }
         #endif
         haptic.prepare()
+        softHaptic.prepare()
+        rigidHaptic.prepare()
         Task { await capture.start() }
     }
 
@@ -224,7 +259,11 @@ final class TunerEngine {
             lastPublish = now
             let next = logic.update(frequency: frequency)
             logics[id] = logic
-            if next.enteredInTune { haptic.impactOccurred() }
+            if next.enteredInTune {
+                haptic.impactOccurred()
+                Self.announce("In tune")
+            }
+            pulseDirection(for: next.state, now: now)
             displays[id] = next
             refreshSpoken(id)
         } else {
