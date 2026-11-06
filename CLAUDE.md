@@ -10,10 +10,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Commit after each self-contained piece of work, with a clear message (e.g. "Add MPM pitch detector with sine-wave tests").
 - Run the unit tests before every commit and don't commit failing code.
 - Don't push to any remote unless asked
+- Accessibility is part of done for every milestone: follow "Accessibility and compliance" in docs/PLAN.md (WCAG 2.2 AA via WCAG2ICT, EN 301 549, Apple HIG and Nutrition Labels). New UI needs labels/values/traits, Dynamic Type, 44 pt targets, no colour-only state, Reduce Motion handling, and a row in docs/ACCESSIBILITY.md once it exists.
 
 ## Project status
 
-Milestones 1–4 are implemented in code (pitch engine, tuner page, instruments/pages, polish: settings/A4, reference tone, dark mode, accessibility, release prep). Remaining work is on the user's side: device checks, signing/TestFlight, final icon and name; see `docs/RELEASE.md`. Post-v1 milestones 5 (alternate tunings), 6 (follow what I play: suggestion banner, optional auto-jump default off), 7 (strobe display) are planned in `docs/PLAN.md`.
+Milestones 1–4 are implemented in code (pitch engine, tuner page, instruments/pages, polish: settings/A4, reference tone, dark mode, accessibility, release prep). Remaining work is on the user's side: device checks, signing/TestFlight, final icon and name; see `docs/RELEASE.md`. A new milestone 4a (accessibility conformance, see `docs/PLAN.md`) must be finished before TestFlight. Post-v1 milestones 5 (alternate tunings), 6 (follow what I play: suggestion banner, optional auto-jump default off), 7 (strobe display) are planned in `docs/PLAN.md`.
 
 Layout:
 - `Sources/PitchEngine`: pitch maths, MPM detector, tracker, ring buffer, `AudioCaptureService` (Swift package).

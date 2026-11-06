@@ -231,6 +231,7 @@ The tuning menu chevron (alternate tunings, milestone 5) and the "Follow what I 
 - Icon-only buttons: labels "My instruments", "Tuner settings", "Close", "Play reference tone".
 - Page indicator items: labels with the page name ("Guitar", "Guitalele", "Add instrument").
 - Contrast meets WCAG AA for text with the color pairings in section 1.
+- Full requirements, targets (WCAG 2.2 AA via WCAG2ICT, EN 301 549, Apple HIG and Nutrition Labels) and verification are in `docs/PLAN.md` "Accessibility and compliance"; milestone 4a implements them. This section is the minimum; where they differ, the stricter one applies. In particular the light-mode contrast exceptions in section 5 are to be removed, not kept (graphics need 3:1), and fixed-size note/meter text is to be made scalable.
 
 ---
 

@@ -12,6 +12,7 @@ Goals for v1:
 - **Fast:** a stable reading within 150 ms of plucking.
 - **Low effort:** open the app, pluck, read. No setup before the first use.
 - **Scales to more instruments** without making navigation longer.
+- **Accessible to everyone:** a person using VoiceOver, Voice Control, Switch Control, Larger Text or no colour vision can complete every common task (see "Accessibility and compliance").
 
 Non-goals for v1: a chromatic tuner for wind instruments, metronome, Apple Watch app, and Android.
 
@@ -79,6 +80,80 @@ App structure:
 
 Testing: a fixture set of recorded plucks per instrument with known pitches, run in CI, asserting ±1 cent on steady notes and no octave errors on the low E.
 
+## Accessibility and compliance
+
+Accessibility is a release requirement and part of the definition of done for every milestone, not a polish step. The app is free and open source, so legal scope is probably narrow (for instance, the European Accessibility Act covers specific consumer products and services, and this is likely outside it; this plan is not a legal opinion). The standards below are adopted as the quality bar regardless.
+
+### Targets
+
+| Source | Target | How it applies to a native iOS app |
+| --- | --- | --- |
+| Apple Human Interface Guidelines, Accessibility | Followed in full | Design baseline: 44 × 44 pt touch targets, Dynamic Type, system accessibility settings honoured, no gesture-only actions, never colour alone. |
+| Apple developer accessibility documentation | Followed in full | UIKit/SwiftUI accessibility APIs (labels, values, traits, actions, rotors, announcements), Accessibility Inspector and `performAccessibilityAudit()` for testing. |
+| Apple Accessibility Nutrition Labels | Claim only what is verified | App Store Connect labels per device: VoiceOver, Voice Control, Larger Text, Dark Interface, Differentiate Without Color Alone, Sufficient Contrast, Reduced Motion, Captions, Audio Descriptions. A label may be claimed only if *all common tasks* can be done with that feature (see "Common tasks"). Captions and Audio Descriptions: the app has no video or speech media; follow Apple's current guidance for that case when submitting. |
+| WCAG 2.2 Level AA (includes 2.0 and 2.1 AA) | Conform to every A and AA criterion that applies | Read through WCAG2ICT. It is the criterion-by-criterion checklist. |
+| WCAG2ICT (W3C Note, WCAG 2.x applied to non-web ICT) | Mapping rules | Replace "web page" with "software screen/view". Criteria that only make sense for sets of web pages or markup (e.g. 2.4.1 Bypass Blocks, 2.4.5 Multiple Ways, 3.2.3 and 3.2.4 across pages, 1.4.12 Text Spacing without user style overrides) are N/A or reinterpreted; each N/A needs a one-line reason in the conformance table. |
+| EN 301 549 (v3.2.1 now; track the revision aligned to WCAG 2.2) | Conform for clauses that apply to non-web software | Clause 11 (software, which pulls in WCAG A/AA via WCAG2ICT), clause 5 (generic requirements, e.g. operable parts, preservation of accessibility information), clause 12 (documentation and support services). Clause numbers are verified against the current standard when `docs/ACCESSIBILITY.md` is written. |
+
+Interpretation notes: WCAG 2.0 AA is a subset of 2.2 AA, so conforming to 2.2 AA covers it. 4.1.1 Parsing is obsolete in 2.2 and not applicable.
+
+### Common tasks (the unit Nutrition Labels are judged on)
+
+1. Grant microphone access and recover from "denied" and "interrupted".
+2. Read the current note, cents offset and in-tune state, then tune a string (Auto and Manual).
+3. Select a string manually.
+4. Switch between instrument pages, including the Add page.
+5. Add, remove and reorder instruments (library sheet, My instruments).
+6. Play and stop the reference tone.
+7. Change settings (A4 reference, grouping, keep screen on, switching preferences).
+
+Every task must work with each feature in the table with that feature alone, and with combinations that are common (VoiceOver plus Larger Text plus dark mode).
+
+### Requirements by area
+
+**Perceivable**
+- Dynamic Type: all text scales, including accessibility sizes (AX1–AX5), with layouts that reflow rather than clip or truncate (WCAG 1.4.4, 1.4.10). `noteDisplay`, `octave` and meter labels are currently fixed in DESIGN.md; they must scale too, using `@ScaledMetric` and an adapted layout at large sizes (the meter shrinks, the note stays readable). Fixed sizes remain only if the exception is justified in the conformance table; the redundant VoiceOver value does not remove the visual requirement.
+- Contrast: text 4.5:1 (3:1 for large text); meaningful graphics and UI components 3:1 (WCAG 1.4.3, 1.4.11). The two light-mode exceptions currently kept as designed (`offPitch` 2.4:1, `tickMinor` 1.9:1) are not acceptable for v1: needle, tick marks and zone edges carry meaning and need 3:1, and Apple's Sufficient Contrast label cannot be claimed otherwise. Fix the palette or add an outline/shape; no "kept as designed" exceptions.
+- Increase Contrast: asset colours get High Contrast variants; respond to `colorSchemeContrast`. Bold Text (`legibilityWeight`) and Button Shapes are respected.
+- Colour never alone (WCAG 1.4.1, Differentiate Without Color): in-tune and off-pitch also differ by glyph and shape (✓ marker, ▲/▼ for sharp/flat), text label and needle position. Checked with `accessibilityDifferentiateWithoutColor` and a greyscale pass.
+- Orientation: do not lock orientation unless essential (WCAG 1.3.4); verify the layout in landscape at large text sizes or document why portrait only is essential.
+- Reduce Motion, Reduce Transparency, Prefer Cross-Fade: needle easing, pager and banner animations fall back to fades or none (WCAG 2.3.3 is AAA but Apple's label requires it). No flashing above 3 per second (WCAG 2.3.1), see milestone 7.
+- Non-text content: the meter, strings and page dots have labels, values and traits; decorative drawing is hidden from assistive technology (WCAG 1.1.1). Help and status text does not depend on shape or colour ("the green button", WCAG 1.3.3).
+- Audio: the reference tone is user-started, has an obvious stop control and stops by itself (WCAG 1.4.2). The app has no speech, video or captions-dependent content (WCAG 1.2.x N/A).
+
+**Operable**
+- Touch targets at least 44 × 44 pt (Apple); this also meets WCAG 2.5.8 (24 × 24 px minimum). Includes page dots, the banner close button and string buttons.
+- No gesture-only actions (WCAG 2.5.1, 2.5.7 Dragging Movements): the swipe pager has the title page picker, page dots and VoiceOver adjustable/scroll actions; drag-to-reorder in My instruments has Move Up / Move Down accessibility actions or an edit mode.
+- Keyboard and switch access (WCAG 2.1.1, 2.1.2, 2.4.3, 2.4.7, 2.4.11): everything is reachable with Full Keyboard Access, Switch Control and Voice Control; focus order follows reading order; sticky overlays (the banner, toasts) never cover the focused element.
+- Voice Control and Label in Name (WCAG 2.5.3): the accessible name of a control contains its visible text. Check string buttons ("String 6, E2" vs the visible note) and the title.
+- Time limits (WCAG 2.2.1): the banner (6 s auto-hide) and undo toast in milestone 6 must not vanish before a VoiceOver or Switch Control user can reach them. While those are running, they persist until dismissed. Live meter updates are essential and exempt from pause/stop rules (2.2.2).
+- Meaningful sequence and titles: headings trait on page titles and sheet titles; sheets and the modal have a close action and escape gesture (accessibilityPerformEscape).
+- No motion actuation (shake or tilt, WCAG 2.5.4) and no path-based gestures.
+
+**Understandable**
+- Language is declared and copy is plain, short and consistent (WCAG 3.1.1; repeated controls keep the same names and order, 3.2.3 and 3.2.4 interpreted per screen). Localization is an open question below.
+- Changes of context only on user action, or via a mechanism the user can turn off (WCAG 3.2.1, 3.2.2): the optional automatic page jump in milestone 6 is off by default and has an undo.
+- Errors (microphone problems, custom tuning validation) are text, name the problem and the fix, and are announced (WCAG 3.3.1, 3.3.3, 4.1.3). No authentication or redundant entry exists (WCAG 3.3.7, 3.3.8 N/A).
+
+**Robust**
+- Name, role, value for every custom control (WCAG 4.1.2): string buttons have the selected trait; the meter is an `accessibilityElement` with a combined value ("E2, 0.4 cents sharp, in tune") (read-only, not adjustable).
+- Status messages (WCAG 4.1.3): in-tune reached, mic interrupted and banner appearance are posted as announcements, only on state change and never more than once per second. The needle itself is not announced continuously.
+
+### Tuning without sight or without hearing
+
+The tuner depends on an audio input and gives visual output, so equivalent non-visual output is a real requirement, not a nicety.
+- **Non-visual feedback.** A VoiceOver user cannot watch the needle, and a one-per-second spoken value is too slow to tune by. Add distinct haptic patterns for flat, sharp and in tune (Core Haptics, gated by the system haptics setting and a toggle), and consider an optional "Audio guidance" that plays a short direction cue. Spoken feedback played over the speaker can be picked up by the microphone and disturb detection, so test before adopting; prefer haptics, and duck or pause detection while VoiceOver speaks.
+- **Hearing.** The visual meter, label and haptics carry everything; no information exists only as sound except the user-requested reference tone (a Deaf or hard-of-hearing user can ignore it).
+- Verify with real users who use VoiceOver daily and with a Deaf/hard-of-hearing musician before claiming the labels.
+
+### Verification
+
+1. **Conformance table** in `docs/ACCESSIBILITY.md`: every WCAG 2.2 A and AA success criterion (read through WCAG2ICT) with status Supports / Partially / Does not support / N/A, how it is met and where it is tested. A second table maps EN 301 549 clauses (5, 11, 12) to the same evidence. Format follows the VPAT 2.x International edition so it can be turned into an Accessibility Conformance Report if anyone asks.
+2. **Automated:** a UI test target running `performAccessibilityAudit()` on each screen (contrast, element description, hit region, Dynamic Type, traits), run at default and AX5 text sizes, light and dark, Increase Contrast on; `tools/check_contrast.py` fails the build on any pair below its threshold (4.5:1 text, 3:1 graphics) including High Contrast variants; unit tests for the copy and the VoiceOver value strings.
+3. **Manual script** (kept in `docs/ACCESSIBILITY.md`, run before each release on a real device): VoiceOver, Voice Control (with "Show names" and "Show numbers"), Switch Control, Full Keyboard Access, Larger Text AX5 plus Bold Text, Increase Contrast, Differentiate Without Color, Reduce Motion, Reduce Transparency, greyscale, landscape, and each common task above with each feature.
+4. **Accessibility Inspector** audit in Xcode for every screen, results recorded.
+5. **Publication:** App Store Connect Accessibility Nutrition Labels (only verified ones), an accessibility statement with a feedback channel in `docs/ACCESSIBILITY.md` and the README (EN 301 549 clause 12 support information), and a release checklist entry in `docs/RELEASE.md`.
+
 ## Roadmap
 
 Milestones 1 to 4 make v1; each ends in something you can put on a real guitar. Durations assume one developer part-time and are rough.
@@ -86,11 +161,25 @@ Milestones 1 to 4 make v1; each ends in something you can put on a real guitar. 
 1. **Pitch engine (2 to 3 weeks).** Command-line or test-harness app: capture, MPM/YIN, smoothing, fixture tests. Gate: ±1 cent on fixtures, no octave errors on low E.
 2. **Single-page tuner (2 weeks).** One hard-coded Guitar page with meter, string buttons, Auto/Manual, haptics. Gate: tunes a real guitar faster than your current tuner app.
 3. **Instruments and pages (2 to 3 weeks).** Data model, bundled library with the four instruments, grouping by tuning, pager, add page, library sheet, My instruments. Gate: adding the guitalele creates a second page; adding electric does not.
-4. **Polish and release (2 weeks).** Dark mode, accessibility (VoiceOver reads note and cents), reference tones, settings (A4 reference), App Store assets, TestFlight.
+4. **Polish and release (2 weeks).** Dark mode, basic accessibility (VoiceOver reads note and cents), reference tones, settings (A4 reference), App Store assets. Implemented in code; the full accessibility conformance pass moved to 4a, which must finish before TestFlight.
+4a. **Accessibility conformance (2 to 3 weeks, release gate for v1).** Brings the app to the targets in "Accessibility and compliance". Tasks, each roughly one commit:
+    1. `docs/ACCESSIBILITY.md`: WCAG 2.2 A/AA conformance table (via WCAG2ICT), EN 301 549 clause mapping, common tasks, manual test script, accessibility statement with feedback channel. Initial statuses from an honest audit of the current build.
+    2. Contrast: remove the light-mode exceptions (`offPitch`, `tickMinor`) with a palette or outline fix, add High Contrast colour variants, extend `tools/check_contrast.py` to every pair with thresholds (4.5:1 text, 3:1 graphics); update DESIGN.md §1, §5.
+    3. Dynamic Type: scale `noteDisplay`, `octave` and meter labels, reflow layouts at AX1–AX5, Bold Text and Button Shapes support, landscape check.
+    4. VoiceOver, Voice Control, Switch Control, Full Keyboard Access: label-in-name, focus order, headings, pager and reorder alternatives (adjustable action, Move Up/Down), 44 pt targets, escape on sheets, status announcements with throttling.
+    5. Non-visual tuning feedback: haptic patterns for flat/sharp/in tune, test whether audio guidance is viable alongside the microphone.
+    6. Differentiate Without Color glyphs, Reduce Motion / Reduce Transparency / Prefer Cross-Fade fallbacks, reference tone stop control and auto-stop.
+    7. Automated checks: UI test target with `performAccessibilityAudit()` at default and AX5 sizes, light/dark, Increase Contrast; contrast script in the test run.
+    8. Manual run of the test script on a real device with each feature; record results; fix findings.
+    9. Release: Accessibility Nutrition Labels for verified features, statement published, `docs/RELEASE.md` checklist updated.
+
+    Gate: every WCAG 2.2 A and AA criterion is Supports or N/A with a reason (any Partially has a named fix or an accepted, documented exception); the audit and contrast checks pass; a daily VoiceOver user tunes all six strings unaided (real-person check, open like the M1/M2 device gates).
 
 ## After v1
 
 Planned in this order; each is a milestone in the same format as above (task list first, gate at the end). Drafts only: before building any of them, turn the UI notes into exact specs in `docs/DESIGN.md`.
+
+Every milestone below also meets "Accessibility and compliance": its new screens and controls are added to the conformance table in `docs/ACCESSIBILITY.md`, covered by the audit tests, and run through the manual script before it is done. Specific points are listed per milestone.
 
 Later, unscheduled: Home Screen widget and Shortcuts/App Intents ("Tune my guitalele"), and more library instruments (these are data only: add entries to `library.json`).
 
@@ -114,6 +203,7 @@ Later, unscheduled: Home Screen widget and Shortcuts/App Intents ("Tune my guita
 4. Tuning menu UI on the tuner page, including the instrument picker row.
 5. Custom tuning editor sheet; validation (2 to 8 strings, notes within the detector's 60 to 1400 Hz range, ascending or re-entrant allowed).
 6. Search range per page already derives from the strings, so check low tunings (e.g. drop C, B1 on a 7-string) against the detector's lower bound (60 Hz) and lower it if needed with new fixtures.
+7. Accessibility: the tuning menu button has a label and value ("Tuning: Standard, E A D G B E") and the instrument picker row works with VoiceOver; the custom editor's note pickers are adjustable with a spoken Hz value, never drag-only (WCAG 2.5.7); validation errors are text and announced; the editor reflows at AX5.
 
 **Gate:** retune the electric to Drop D: a new Electric page appears after Guitar, the Guitar page keeps two instruments, and the low string target reads 73.42 Hz. Retune it back and the pages merge.
 
@@ -139,6 +229,8 @@ Later, unscheduled: Home Screen widget and Shortcuts/App Intents ("Tune my guita
 
 **Tasks:** (1) `PageMatcher` with tests, including the shared-note cases; (2) wide search range and octave fixtures; (3) engine hook with stability and cool-down; (4) banner view and jump; (5) auto-jump toggle, its warning help text, and the undo toast; (6) settings wiring and VoiceOver announcement of the banner.
 
+**Accessibility:** the 6 s auto-hide and the undo toast are time limits (WCAG 2.2.1): while VoiceOver, Switch Control or Voice Control is running, they persist until dismissed, and the toast's Undo is also reachable from My instruments. The banner is announced once per appearance, never covers the focused element (2.4.11), and automatic jumping is an opt-in mechanism that can be turned off (3.2.1, 3.2.2).
+
 **Gate:** with Standard guitar and a Drop D electric, plucking the drop-D string on the Guitar page shows the banner and one tap lands on the right page and string; plucking any standard string shows nothing.
 
 ### 7. Strobe-style display (2 to 3 weeks)
@@ -159,6 +251,8 @@ Later, unscheduled: Home Screen widget and Shortcuts/App Intents ("Tune my guita
 
 **Tasks:** (1) high-precision detector mode with tests; (2) strobe phase model as a pure, tested type; (3) `StrobeView` (Canvas) and the display setting; (4) Reduce Motion fallback, rate cap, accessibility labels; (5) two-decimal cents readout.
 
+**Accessibility:** the strobe is decorative for assistive technology and hidden from it; the same combined VoiceOver value, label and cents text remain. It never relies on motion or colour alone (the frozen state also shows a ✓ and text), respects Reduce Motion and keeps pattern changes under 3 per second (WCAG 2.3.1), and meets 3:1 contrast for the bands in both appearances.
+
 **Gate:** a synthetic 82.41 Hz sine 0.2 cent sharp visibly drifts and an exact one is still; on a real guitar the bands stay stable for several seconds when tuned.
 
 ## Risks and open questions
@@ -167,5 +261,9 @@ Later, unscheduled: Home Screen widget and Shortcuts/App Intents ("Tune my guita
 - **Noisy rooms.** The iPhone mic picks up everything. Mitigation: the RMS gate and clarity threshold; consider a clip-on pickup mode later.
 - **Grouping surprises.** A user may expect their electric to keep its own page. The library row explains the merge before it happens, and the grouping toggle undoes it.
 - **Does instrument type matter beyond tuning?** Nylon and steel strings differ in harmonic content. Worth testing whether one detector profile handles both; if not, a per-instrument profile can stay inside a shared page.
+- **Accessibility gaps in the current build.** Known: two light-mode colours below 3:1, fixed-size note and meter text, and a one-per-second VoiceOver value that is too slow to tune by. Milestone 4a fixes these before TestFlight; the audit in task 1 may find more.
+- **Speech and the microphone.** VoiceOver or audio guidance played through the speaker can be picked up by the mic. Mitigate by preferring haptics, throttling announcements, and testing detection with VoiceOver on.
+- **Standards drift.** EN 301 549 is being revised towards WCAG 2.2 and Apple's Nutrition Label criteria may change; re-check both at each release and note the date in `docs/ACCESSIBILITY.md`.
+- **Open:** localization. WCAG and EN 301 549 need the language declared; v1 is English only. Decide whether to add Finnish and other languages (copy lives in TunerCore, so it is a data and string-catalog task).
 - **Decided:** free and open source (Oct 2026). No paid add-ons, so more instruments stay plain data in the bundled library. License: see `docs/RELEASE.md`.
 - **Open:** iOS 17 minimum, or iOS 18 to use the newest SwiftUI and SwiftData features?

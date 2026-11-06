@@ -21,8 +21,17 @@ Verified here: Release build for the iOS device SDK compiles (unsigned); bundle 
 
 ## Design TODOs
 
-- [ ] **Check light-mode contrast:** `offPitch` (#FF8064) and `tickMinor` (#C4B8AB) on Off-white are 2.4:1 and 1.9:1, below the 3:1 guideline for graphics. Kept as designed; state is also carried by the label, cents text and needle position. Revisit with a designer (`tools/check_contrast.py` lists them as notes).
+- [ ] **Check light-mode contrast:** `offPitch` (#FF8064) and `tickMinor` (#C4B8AB) on Off-white are 2.4:1 and 1.9:1, below the 3:1 guideline for graphics. Not acceptable for release (WCAG 1.4.11, and blocks the Sufficient Contrast label): fix in milestone 4a task 2 with a designer (`tools/check_contrast.py` lists them as notes).
 - Dark palette confirmed (Oct 2026).
+
+## Accessibility (milestone 4a, blocks TestFlight)
+
+- [ ] `docs/ACCESSIBILITY.md` conformance table: no WCAG 2.2 A/AA criterion left unrated or "Does not support".
+- [ ] Accessibility Inspector audit and `performAccessibilityAudit()` tests pass; `tools/check_contrast.py` passes.
+- [ ] **You:** manual script run on a real device; a daily VoiceOver user tunes all six strings unaided.
+- [ ] Accessibility Nutrition Labels declared in App Store Connect, only for verified features.
+- [ ] Accessibility statement and feedback channel published (README and `docs/ACCESSIBILITY.md`).
+- [ ] Re-check the current EN 301 549 version and Apple's label criteria; note the date.
 
 ## Privacy (App Store Connect "App Privacy")
 
