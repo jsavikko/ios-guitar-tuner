@@ -96,7 +96,7 @@ Top to bottom:
    - Leading toolbar button: My instruments (`list.bullet`), opens My instruments.
    - Title: page name, e.g. "Guitar". Subtitle: tuning, e.g. "Standard · E A D G B E" (iOS 17–18: a two-line principal item). The tuning menu (milestone 5) is the title menu.
    - Trailing toolbar button: Settings (`slider.horizontal.3`).
-2. **Instrument chips** (centered, wrapping, gap 8): one per instrument on this page. Height 28, horizontal padding 12, fully round, `surface` fill, 13 pt regular. Example: "Classical (nylon)", "Steel-string", "Electric".
+2. **Instrument chips** (centered, wrapping, gap 8): one per instrument on this page. Height at least 28 (grows with text size), horizontal padding 12, vertical 4, fully round, `surface` fill, 13 pt regular. Example: "Classical (nylon)", "Steel-string", "Electric".
 3. **Reading area** (fills remaining height, centered, gap 14):
    - **Status**: a `Label` in headline style with a filled icon. The icon and text are always both shown.
      - In tune: `checkmark.circle.fill` in `inTune`, "In tune" in `inTuneText`.
@@ -109,7 +109,7 @@ Top to bottom:
      - Tick heights: center 56 (`ink`), ±25 and ±50 at 36 (`tickMinor`), others 20 (`tickMinor`).
      - In-tune band: ±3 cents wide (6% of the width), full height, `inTuneBand`, radius 4.
      - Needle: 4 wide, from 4 below the top to the bottom, radius 2, plus a 16 pt circular head at the top. Color `inTune` when in tune, else `offPitch`. Position = (clamped cents + 50) / 100 of the width; clamp to ±50.
-     - Scale labels 8 below the meter: "−50  −25  0  +25  +50" (`meterLabel`, `textSecondary`), spread edge to edge.
+     - Scale labels 8 below the meter: "−50  −25  0  +25  +50" (`meterLabel`, `textSecondary`), spread edge to edge. If they don't fit at large text sizes, show −50, 0, +50, then only −50 and +50.
    - **Cents value** (`centsValue`): "+0.4 cents", "−14.0 cents". One decimal; use a true minus sign (−).
    - **Hint** (14 pt, `textSecondary`, centered):
      - In tune: "Hold steady. You are within ±3 cents."

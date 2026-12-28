@@ -64,7 +64,7 @@ struct TunerView: View {
         FlowLayout(spacing: 8) {
             ForEach(page.instruments) { instrument in
                 Text(instrument.shortName).font(TunerFont.chip)
-                    .padding(.horizontal, 12).frame(height: 28)
+                    .padding(.horizontal, 12).padding(.vertical, 4).frame(minHeight: 28)
                     .background(Capsule().fill(Color.tunerSurface))
             }
         }

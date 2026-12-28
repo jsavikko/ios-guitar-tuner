@@ -33,15 +33,25 @@ struct MeterView: View {
             .frame(height: height)
             .accessibilityHidden(true)
 
-            HStack {
-                ForEach(["−50", "−25", "0", "+25", "+50"], id: \.self) { label in
-                    Text(label).frame(maxWidth: .infinity, alignment: label == "−50" ? .leading : label == "+50" ? .trailing : .center)
-                }
+            // At large text sizes show fewer labels rather than wrapping or clipping them.
+            ViewThatFits(in: .horizontal) {
+                scale(["−50", "−25", "0", "+25", "+50"])
+                scale(["−50", "0", "+50"])
+                scale(["−50", "+50"])
             }
             .font(TunerFont.meterLabel)
             .tracking(0.36)
             .foregroundStyle(Color.tunerTextSecondary)
             .accessibilityHidden(true)
+        }
+    }
+
+    private func scale(_ labels: [String]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(labels, id: \.self) { label in
+                if label != labels.first { Spacer(minLength: 8) }
+                Text(label).lineLimit(1).fixedSize()
+            }
         }
     }
 
