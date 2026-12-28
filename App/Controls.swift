@@ -27,6 +27,11 @@ extension View {
     }
 }
 
+/// Secondary text in lists and forms. The system grey misses 4.5:1 on grouped backgrounds, so use our token.
+extension Text {
+    func secondaryText() -> Text { foregroundColor(.tunerTextSecondary) }
+}
+
 /// Confirm button for sheet toolbars.
 struct DoneButton: View {
     let action: () -> Void

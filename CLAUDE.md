@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Commit after each self-contained piece of work, with a clear message (e.g. "Add MPM pitch detector with sine-wave tests").
 - Run the unit tests before every commit and don't commit failing code.
 - Don't push to any remote unless asked
-- Accessibility is part of done for every milestone: follow "Accessibility and compliance" in docs/PLAN.md (WCAG 2.2 AA via WCAG2ICT, EN 301 549, Apple HIG and Nutrition Labels). New UI needs labels/values/traits, Dynamic Type, 44 pt targets, no colour-only state, Reduce Motion handling, and a row in docs/ACCESSIBILITY.md once it exists.
+- Accessibility is part of done for every milestone: follow "Accessibility and compliance" in docs/PLAN.md (WCAG 2.2 AA via WCAG2ICT, EN 301 549, Apple HIG and Nutrition Labels). New UI needs labels/values/traits, Dynamic Type, 44 pt targets (system-sized standard controls excepted), no colour-only state, Reduce Motion handling, and a row in docs/ACCESSIBILITY.md once it exists.
 
 ## Project status
 
@@ -19,7 +19,7 @@ Milestones 1–4 are implemented in code (pitch engine, tuner page, instruments/
 Layout:
 - `Sources/PitchEngine`: pitch maths, MPM detector, tracker, ring buffer, `AudioCaptureService` (Swift package).
 - `Sources/TunerCore`: `TunerLogic` state machine, copy/formatting, `Instrument`/`Tuning`, bundled `Resources/library.json`, derived `TunerPages`, SwiftData `InstrumentStore`. All unit-tested with `swift test`.
-- `App/`: SwiftUI app (`RootView` pager, `TunerView`, `TunerEngine`, library sheet, My instruments, settings sheet, `ReferenceTonePlayer`; colours in `Assets.xcassets`, check with `python3 tools/check_contrast.py`). Xcode project is generated from `project.yml` with `xcodegen` (not committed; re-run it after adding files). Manrope is bundled as a variable TTF in `App/Fonts`.
+- `App/`: SwiftUI app (`RootView` pager, `TunerView`, `TunerEngine`, library sheet, My instruments, settings sheet, `ReferenceTonePlayer`; standard-control wrappers in `Controls.swift`, colours in `Assets.xcassets`, check with `python3 tools/check_contrast.py`). Xcode project is generated from `project.yml` with `xcodegen` (not committed; re-run it after adding files). Manrope is bundled as a variable TTF in `App/Fonts`.
 
 **Open gate items (need a real device):** M1 real pluck recordings + on-device pitch check (fixtures are synthetic); M2 "tunes a real guitar faster than your current tuner app". Remind the user (also: audible reference tone, haptic) before TestFlight.
 
@@ -36,6 +36,7 @@ Build in milestone order from PLAN.md: (1) pitch engine with fixture tests, (2) 
 
 ## Stack constraints
 
+- UI uses standard Apple controls with system font and `ink` tint (DESIGN.md §1); custom only for the note display, meter, string buttons and instrument chips.
 - Native Swift + SwiftUI, iOS 17+ (iOS 18 is an open question). No third-party dependencies in the audio path; pitch detection is written in-house on AVAudioEngine + Accelerate (`vDSP`).
 - Font: Manrope (Regular/Medium/Bold TTFs bundled, registered under `UIAppFonts`). Color/font starter code is in DESIGN.md §6; move colors to the asset catalog once dark mode is designed.
 

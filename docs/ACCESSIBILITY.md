@@ -16,10 +16,14 @@ These are what the Nutrition Labels are judged on. Each must work with VoiceOver
 | T1 | Grant microphone access; recover from denied/interrupted | Message and "Open Settings"/"Try again" button exist. Change is not announced (see 4.1.3). |
 | T2 | Read note, cents, state; tune a string | One combined VoiceOver value, refreshed at most once per second. Too slow to tune by; no non-visual feedback except one light haptic on entering in tune. |
 | T3 | Select a string manually | Buttons with selected trait. |
-| T4 | Switch pages, including Add | Page indicator items are labelled buttons, so there is a non-swipe route. |
-| T5 | Add, remove, reorder instruments | Reorder mode with Up/Down buttons, drag, and accessibility actions. |
+| T4 | Switch pages, including Add | System page control (adjustable, labelled with the page name), so there is a non-swipe route. |
+| T5 | Add, remove, reorder instruments | Standard list: Edit mode handles, press and hold to drag, and Move up/down accessibility actions. |
 | T6 | Play and stop the reference tone | Label-in-name fixed (2.5.3). |
-| T7 | Change settings | A4 stepper has label and value. Not yet verified at large text. |
+| T7 | Change settings | Standard form with stepper and switch. Not yet verified at large text. |
+
+## Standard controls (Dec 2026)
+
+Most controls are now stock Apple components (DESIGN.md §1). Statuses below that mention VoiceOver, Voice Control or large text were set against the earlier custom controls and need the on-device run. Apple's 44 pt guidance is not met by the system segmented control, stepper and page control; this is an accepted exception.
 
 ## WCAG 2.2 conformance (A and AA)
 
@@ -36,7 +40,7 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 | 1.3.3 Sensory characteristics | Supports | Copy names controls by name, not colour or shape (check again when milestone 5/6 copy lands). | |
 | 1.3.4 Orientation | Implemented, verify | Portrait and both landscape orientations supported; landscape has a two-column tuner layout and every screen scrolls when height is short. |  |
 | 1.3.5 Identify input purpose | N/A | No user-data inputs. | |
-| 1.4.1 Use of color | Supports | Status label, cents text and needle position carry the state; with Differentiate Without Color the pill also shows ✓, ▲ or ▼ glyphs. |  |
+| 1.4.1 Use of color | Supports | Status icon and text (always both shown), cents text and needle position carry the state. | |
 | 1.4.2 Audio control | Not yet verified | Reference tone is user-started with a Stop control; auto-stop and interaction with VoiceOver speech to be confirmed. | 4a-6 |
 | 1.4.3 Contrast (minimum) | Supports | `check_contrast.py` passes all text pairs in light, dark and Increase Contrast variants. | |
 | 1.4.4 Resize text | Implemented, verify | Note, octave and meter labels now scale (largeTitle, title, caption2 curves, shrink-to-fit on the note); layout allows up to AX5, with 3-per-row string buttons at accessibility sizes and a ScrollView fallback. |  |
@@ -68,8 +72,8 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 | 2.5.2 Pointer cancellation | Supports | Standard SwiftUI buttons act on release. | |
 | 2.5.3 Label in name | Implemented, verify | Reference tone: name "Ref. tone"/"Stop reference tone" plus Voice Control input labels. Strings: "E2, string 6" matches the visible order. |  |
 | 2.5.4 Motion actuation | N/A | No motion input. | |
-| 2.5.7 Dragging movements | Implemented, verify | My instruments has a Reorder mode with Up and Down buttons (44 pt) on every card, besides drag and the accessibility actions. |  |
-| 2.5.8 Target size (minimum) | Supports | Page indicator items are 44 × 44 pt (28 pt wide only when more than 6 pages); other controls 44 pt. |  |
+| 2.5.7 Dragging movements | Implemented, verify | Reordering in My instruments needs a drag (system Edit mode) or the Move up / Move down accessibility actions. There is no single-tap button for people who cannot drag and use no assistive technology: verify, and add one if the gap matters. |  |
+| 2.5.8 Target size (minimum) | Supports | Custom controls are at least 44 × 44 pt. Standard segmented control, stepper and page control use system sizes (about 32 pt high), above the 24 px minimum. |  |
 
 ### 3 Understandable
 
@@ -106,11 +110,11 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 | Voice Control | Implemented, verify | Label-in-name fixed; check with Show names / Show numbers. |
 | Larger Text | Implemented, verify | All text scales to AX5; check clipping on device. |
 | Dark Interface | Supports | Light and dark colour variants exist. |
-| Differentiate Without Color Alone | Implemented, verify | Glyphs in the status pill when the setting is on. |
+| Differentiate Without Color Alone | Implemented, verify | The status always has an icon and text; the icon shape differs for in tune, flat and sharp. |
 | Sufficient Contrast | Supports | 4.5:1 text and 3:1 graphics in four appearances. Confirm visually on device. |
 | Reduced Motion | Supports | Needle easing and the page-indicator animation are disabled with Reduce Motion; the pager transition is system-owned. To confirm on device. |
 | Captions, Audio Descriptions | N/A | No video or speech media; decide how to declare it per Apple's guidance at submission. |
-| Bold Text | Does not support yet | Manrope is a custom font, so the system Bold Text setting is not applied. | 
+| Bold Text | Partially | Standard controls use the system font and follow the setting. The tuner's own Manrope text does not. |
 | Button Shapes, Reduce Transparency | Not yet verified | Controls have visible outlines or fills; no transparency apart from the decorative band. |
 
 Nutrition Labels may be claimed only for rows that are Supports after the 4a manual run.
@@ -139,7 +143,7 @@ Run on a real iPhone before each release. Record date, device, iOS version and o
 
 1. **VoiceOver:** swipe through the tuner screen: order is top bar, title, reading, strings, controls. Tune a string by ear plus VoiceOver only. Hear microphone problems when they appear (deny permission, then retry). Reorder pages with Move up/down.
 2. **Voice Control:** "Show names" and "Show numbers": every control can be tapped by its visible name ("Ref. tone", "Auto", "String 3").
-3. **Switch Control:** all controls reachable; page change and reorder possible.
+3. **Switch Control:** all controls reachable; page change and reorder possible (Edit mode in My instruments).
 4. **Full Keyboard Access:** Tab through everything, focus ring visible, sheets can be closed, no trap.
 5. **Larger Text:** every size up to AX5, with Bold Text: nothing clipped; note and meter readable; scroll works.
 6. **Increase Contrast, Dark Interface, Differentiate Without Color, Reduce Transparency, greyscale:** state is clear without colour; ticks and needle visible.
@@ -161,7 +165,7 @@ Guitar Tuner aims to meet WCAG 2.2 Level AA and EN 301 549 for non-web software 
 Collected during milestone 4a; none can be done from the code alone.
 
 1. **On-device test run** (manual script above) with VoiceOver, Voice Control, Switch Control, Full Keyboard Access, AX5 text, Increase Contrast, Differentiate Without Color, Reduce Motion, landscape. Record results here.
-2. **Run the UI audit tests.** `UITests/AccessibilityAuditTests.swift` compiles but could not run here (the local CoreSimulator is older than Xcode's). Update Xcode/CoreSimulator, then `xcodebuild test -scheme GuitarTuner -destination 'platform=iOS Simulator,name=<device>'`, and fix findings.
+2. **UI audit tests fail.** First run 28 Dec 2026 (iOS 27.0 simulator): 103 findings with the standard controls, against 118 for the earlier custom design. They are: 73 "Dynamic Type font sizes are partially unsupported", 24 "Text clipped", 4 "Potentially inaccessible text" and 2 "Contrast failed" (the "Add instrument" text). Triage and fix, or record why each is a false positive. Run with `xcodebuild test -scheme GuitarTuner -destination 'platform=iOS Simulator,name=<device>'`.
 3. **Daily VoiceOver user** to tune all six strings (the 4a gate); ideally also a Deaf or hard-of-hearing musician. Check the haptic direction pulses feel distinct and whether VoiceOver speech disturbs detection.
 4. **Visual approval** of the darker meter ticks and the new `offPitchGraphic` needle colour (with a designer), and of the landscape layout.
 5. **Bold Text:** decide how to support it with Manrope (bundle a heavier weight and switch on `legibilityWeight`, or accept the gap and do not claim it).

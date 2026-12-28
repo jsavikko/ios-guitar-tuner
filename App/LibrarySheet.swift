@@ -21,7 +21,11 @@ struct LibrarySheet: View {
                 ForEach(store.library.sections, id: \.self) { section in
                     let rows = matches.filter { $0.section == section }
                     if !rows.isEmpty {
-                        Section(section) { ForEach(rows) { row($0) } }
+                        Section {
+                            ForEach(rows) { row($0) }
+                        } header: {
+                            Text(section).secondaryText()
+                        }
                     }
                 }
             }
@@ -50,9 +54,9 @@ struct LibrarySheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(instrument.name)
                 Text(instrument.tuning.strings.map(\.description).joined(separator: " "))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.tunerTextSecondary)
                 Text(note.text).font(.footnote)
-                    .foregroundStyle(isShared(note) ? AnyShapeStyle(Color.tunerInTuneText) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(isShared(note) ? Color.tunerInTuneText : Color.tunerTextSecondary)
             }
             Spacer(minLength: 8)
             Button(added ? "Added" : "Add") {

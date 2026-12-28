@@ -48,6 +48,7 @@ All text supports Dynamic Type, including `noteDisplay`, `octave` and the meter 
 
 Buttons, bars, lists, pickers and other controls are stock SwiftUI / UIKit components with their default shape, size and font (Dec 2026). Don't restyle them; only these choices are ours:
 
+- **Secondary text** in lists and forms is `textSecondary`, not the system grey (below 4.5:1 on grouped backgrounds). The Settings sheet has an opaque background for the same reason.
 - **Tint** is `ink` for the whole app, not system blue (blue text on the bordered fill misses 4.5:1). Switches are tinted `inTune`.
 - A **prominent** button's label is `background`, so it stays readable in dark mode.
 - The **iOS 26+ look** (glass toolbar buttons, subtitle, confirm / close roles) is the reference. iOS 17–18 shows the same controls in that system's style, with "Done" and a `xmark` button.

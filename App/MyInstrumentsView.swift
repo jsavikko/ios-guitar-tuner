@@ -13,7 +13,7 @@ struct MyInstrumentsView: View {
             List {
                 Section {
                     if pages.isEmpty {
-                        Text("No instruments yet. Add one to get a tuner page.").foregroundStyle(.secondary)
+                        Text("No instruments yet. Add one to get a tuner page.").foregroundStyle(Color.tunerTextSecondary)
                     }
                     ForEach(pages) { page in row(page, in: pages) }
                         .onMove { from, to in
@@ -22,9 +22,9 @@ struct MyInstrumentsView: View {
                             try? store.setPageOrder(ids)
                         }
                 } header: {
-                    Text("Tuner pages")
+                    Text("Tuner pages").secondaryText()
                 } footer: {
-                    if pages.count > 1 { Text("Tap Edit to reorder.") }
+                    if pages.count > 1 { Text("Tap Edit to reorder.").secondaryText() }
                 }
                 Section {
                     Button { showLibrary = true } label: {
@@ -34,11 +34,13 @@ struct MyInstrumentsView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 }
-                Section("Switching") {
+                Section {
                     toggleRow("Group identical tunings", help: "Instruments that tune the same share one page.",
                               isOn: binding(\.groupIdenticalTunings))
                     // "Follow what I play" returns in milestone 6; the setting is stored already, so it stays out of the UI until then.
                     toggleRow("Open last used page", help: "Start where you left off.", isOn: binding(\.openLastUsedPage))
+                } header: {
+                    Text("Switching").secondaryText()
                 }
             }
             .navigationTitle("My instruments")
@@ -60,10 +62,10 @@ struct MyInstrumentsView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(page.name).font(.headline)
                 Spacer()
-                Text(page.tuning.letters).font(.caption).foregroundStyle(.secondary)
+                Text(page.tuning.letters).font(.caption).foregroundStyle(Color.tunerTextSecondary)
             }
             Text(page.instruments.map(\.shortName).joined(separator: ", "))
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(Color.tunerTextSecondary)
         }
         .accessibilityElement(children: .combine)
         // Alternatives to dragging (WCAG 2.5.7), usable without entering Edit mode.
@@ -90,7 +92,7 @@ struct MyInstrumentsView: View {
     private func toggleRow(_ title: String, help: String, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
             Text(title)
-            Text(help)
+            Text(help).secondaryText()
         }
         .tint(Color.tunerInTune)
     }

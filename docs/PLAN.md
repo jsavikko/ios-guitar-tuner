@@ -173,7 +173,7 @@ Milestones 1 to 4 make v1; each ends in something you can put on a real guitar. 
     8. [ ] Manual run of the test script on a real device with each feature; record results; fix findings.
     9. [ ] Release: Accessibility Nutrition Labels for verified features, statement published, `docs/RELEASE.md` checklist updated.
 
-    Status (6 Nov 2026): tasks 1–7 implemented in code; 8–9 and the gate wait on a device and the maintainer, see "Open items that need the maintainer" in `docs/ACCESSIBILITY.md`. Bold Text and optional haptic guidance setting remain open.
+    Status (6 Nov 2026): tasks 1–7 implemented in code; 8–9 and the gate wait on a device and the maintainer, see "Open items that need the maintainer" in `docs/ACCESSIBILITY.md`. Bold Text and optional haptic guidance setting remain open. Update 28 Dec 2026: most controls moved to standard Apple components (DESIGN.md §1); the UI audit now runs and still reports findings (`docs/ACCESSIBILITY.md`).
 
     Gate: every WCAG 2.2 A and AA criterion is Supports or N/A with a reason (any Partially has a named fix or an accepted, documented exception); the audit and contrast checks pass; a daily VoiceOver user tunes all six strings unaided (real-person check, open like the M1/M2 device gates).
 

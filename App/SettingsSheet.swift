@@ -24,17 +24,19 @@ struct SettingsSheet: View {
                             .buttonStyle(.bordered).controlSize(.large)
                     }
                 } header: {
-                    Text("A4 reference")
+                    Text("A4 reference").secondaryText()
                 } footer: {
-                    Text("The pitch of the A above middle C. Every string target is computed from it. Standard is 440 Hz; range \(Int(range.lowerBound))–\(Int(range.upperBound)) Hz.")
+                    Text("The pitch of the A above middle C. Every string target is computed from it. Standard is 440 Hz; range \(Int(range.lowerBound))–\(Int(range.upperBound)) Hz.").secondaryText()
                 }
-                Section("Screen") {
+                Section {
                     Toggle(isOn: Binding(get: { store.settings.keepScreenOn },
                                          set: { value in try? store.update { $0.keepScreenOn = value } })) {
                         Text("Keep screen on while tuning")
-                        Text("Stops the screen from locking while a tuner page is open. It locks as usual after 5 minutes without sound.")
+                        Text("Stops the screen from locking while a tuner page is open. It locks as usual after 5 minutes without sound.").secondaryText()
                     }
                     .tint(Color.tunerInTune)
+                } header: {
+                    Text("Screen").secondaryText()
                 }
             }
             .navigationTitle("Settings")
@@ -46,6 +48,8 @@ struct SettingsSheet: View {
         .tint(Color.tunerInk)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        // Opaque: the see-through sheet material drops text below the contrast minimum.
+        .presentationBackground(Color(.systemGroupedBackground))
     }
 
     private func set(_ value: Double) { try? store.update { $0.referenceA4 = value } }
