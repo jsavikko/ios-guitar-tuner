@@ -6,16 +6,10 @@ import UIKit
 struct TunerView: View {
     let page: TunerPage
     let engine: TunerEngine
-    var onMyInstruments: () -> Void = {}
-    var onSettings: () -> Void = {}
-
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     /// The note's line box carries air above and below the glyph; the trim scales with the note so it stays right at large sizes.
     @ScaledMetric(relativeTo: .largeTitle) private var noteTrim: CGFloat = 1
-
-    private var tuningName: String { "\(page.tuning.name.uppercased()) · \(page.tuning.letters)" }
 
     var body: some View {
         let d = engine.display(for: page.id) ?? TunerLogic(strings: page.tuning.strings).idleDisplay
@@ -36,7 +30,6 @@ struct TunerView: View {
     /// Landscape (height is scarce): reading area on the left, strings and controls on the right.
     private func landscapeContent(_ d: TunerDisplay) -> some View {
         VStack(spacing: 10) {
-            topBar
             HStack(alignment: .top, spacing: 24) {
                 reading(d, stretching: false)
                 VStack(spacing: 14) {
@@ -55,7 +48,6 @@ struct TunerView: View {
 
     private func portraitContent(_ d: TunerDisplay, stretching: Bool) -> some View {
         VStack(spacing: 14) {
-            topBar
             chips
             reading(d, stretching: stretching)
             stringsSection(d)
@@ -66,30 +58,6 @@ struct TunerView: View {
         }
         .padding(.horizontal, Metrics.sideMargin)
         .padding(.bottom, 12)
-    }
-
-    // MARK: Top bar
-
-    private var topBar: some View {
-        HStack {
-            iconButton("list.bullet", label: "My instruments", action: onMyInstruments)
-            Spacer()
-            VStack(spacing: 2) {
-                Text(page.name).font(TunerFont.title).accessibilityAddTraits(.isHeader)
-                // The tuning menu (chevron) arrives with alternate tunings in milestone 5; until then it's plain text.
-                Text(tuningName).font(TunerFont.tuningMenu).tracking(0.72)
-                    .foregroundStyle(Color.tunerTextSecondary)
-            }
-            Spacer()
-            iconButton("slider.horizontal.3", label: "Tuner settings", action: onSettings)
-        }
-    }
-
-    private func iconButton(_ symbol: String, label: String, action: @escaping () -> Void = {}) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 20, weight: .regular)).frame(width: 44, height: 44)
-        }
-        .accessibilityLabel(label)
     }
 
     private var chips: some View {
@@ -107,7 +75,7 @@ struct TunerView: View {
     private func reading(_ d: TunerDisplay, stretching: Bool) -> some View {
         VStack(spacing: 14) {
             VStack(spacing: 14) {
-                statusPill(d.state)
+                statusLabel(d.state)
                 HStack(alignment: .top, spacing: 2) {
                     Text(Note.names[d.targetNote.pitchClass])
                         .font(TunerFont.noteDisplay).tracking(-2.4)
@@ -159,30 +127,29 @@ struct TunerView: View {
                     }
                 } label: {
                     Text(engine.needsSettings ? "Open Settings" : "Try again")
-                        .font(TunerFont.button).tracking(0.3)
-                        .padding(.horizontal, 20).frame(height: 44)
-                        .foregroundStyle(Color.tunerBackground)
-                        .background(RoundedRectangle(cornerRadius: Metrics.radiusSmall).fill(Color.tunerInk))
                 }
-                .buttonStyle(.plain)
+                .prominentButton()
             }
         }
         .padding(.horizontal, 12)
         .accessibilityElement(children: .contain)
     }
 
-    @ViewBuilder
-    private func statusPill(_ state: TuneState) -> some View {
-        let text = TunerText.status(state) ?? "In tune"
-        // Differentiate Without Color: a glyph joins the label so the state also reads from shape.
-        let glyph = state == .inTune ? "checkmark" : state == .flat ? "arrow.up" : "arrow.down"   // flat: tune up; sharp: tune down
-        Label(text, systemImage: glyph).labelStyle(StatusLabelStyle(showGlyph: differentiateWithoutColor))
-            .font(TunerFont.status).tracking(0.42)
-            .foregroundStyle(state == .inTune ? Color.tunerOnInTune : Color.tunerOnOffPitch)
-            .padding(.horizontal, 16).frame(height: 32)
-            .background(Capsule().fill(state == .inTune ? Color.tunerInTune : Color.tunerOffPitch))
-            .opacity(state == .noSignal ? 0 : 1)
-            .accessibilityHidden(true)
+    /// Status label. The icon always accompanies the text, so the state never relies on color.
+    private func statusLabel(_ state: TuneState) -> some View {
+        let inTune = state == .inTune
+        return Label {
+            Text(TunerText.status(state) ?? "In tune")
+                .foregroundStyle(inTune ? Color.tunerInTuneText : Color.tunerInk)
+        } icon: {
+            // Flat: tune up; sharp: tune down.
+            Image(systemName: inTune ? "checkmark.circle.fill" : state == .flat ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                .foregroundStyle(inTune ? Color.tunerInTune : Color.tunerOffPitchGraphic)
+        }
+        .font(.headline)
+        .frame(minHeight: 32)
+        .opacity(state == .noSignal ? 0 : 1)
+        .accessibilityHidden(true)
     }
 
     // MARK: Strings
@@ -235,57 +202,36 @@ struct TunerView: View {
     // MARK: Controls
 
     private var controls: some View {
-        HStack(spacing: 8) {
-            HStack(spacing: 0) {
-                segment("Auto", .auto)
-                segment("Manual", .manual)
-            }
-            .overlay(RoundedRectangle(cornerRadius: Metrics.radiusSmall).stroke(Color.tunerInk, lineWidth: 1))
-            .clipShape(RoundedRectangle(cornerRadius: Metrics.radiusSmall))
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("String selection")
-            toneButton
+        // Side by side; stacked when large text leaves no room.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { modePicker; toneButton }
+            VStack(spacing: 8) { modePicker; toneButton }
         }
-        .frame(height: 44)
     }
 
+    private var modePicker: some View {
+        Picker("String selection", selection: Binding(get: { engine.mode(for: page.id) },
+                                                      set: { engine.setMode($0, for: page.id) })) {
+            Text("Auto").tag(StringMode.auto)
+            Text("Manual").tag(StringMode.manual)
+        }
+        .pickerStyle(.segmented)
+    }
+
+    @ViewBuilder
     private var toneButton: some View {
         let playing = engine.isTonePlaying(for: page.id)
-        return Button { engine.toggleTone(for: page.id) } label: {
-            Label(playing ? "Stop" : "Ref. tone", systemImage: playing ? "stop.fill" : "play")
-                .font(TunerFont.button).tracking(0.3)
-                .padding(.horizontal, 16).frame(height: 44)
-                .foregroundStyle(playing ? Color.tunerBackground : Color.tunerInk)
-                .background(RoundedRectangle(cornerRadius: Metrics.radiusSmall).fill(playing ? Color.tunerInk : Color.clear))
-                .overlay(RoundedRectangle(cornerRadius: Metrics.radiusSmall).stroke(Color.tunerInk, lineWidth: 1))
+        let button = Button { engine.toggleTone(for: page.id) } label: {
+            Label(playing ? "Stop" : "Ref. tone", systemImage: playing ? "stop.fill" : "play.fill")
         }
-        .buttonStyle(.plain)
         // The name contains the visible text ("Ref. tone" / "Stop"); Voice Control also accepts the spelled-out phrases.
         .accessibilityLabel(playing ? "Stop reference tone" : "Ref. tone")
         .accessibilityHint(playing ? "" : "Plays the note of the selected string.")
         .accessibilityInputLabels(playing ? ["Stop", "Stop reference tone"] : ["Ref. tone", "Reference tone", "Play reference tone"])
-    }
-
-    private func segment(_ title: String, _ mode: StringMode) -> some View {
-        let selected = engine.mode(for: page.id) == mode
-        return Button { engine.setMode(mode, for: page.id) } label: {
-            Text(title).font(TunerFont.button).tracking(0.3)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .foregroundStyle(selected ? Color.tunerBackground : Color.tunerInk)
-                .background(selected ? Color.tunerInk : Color.clear)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
-/// Status pill label: text alone normally, text plus a glyph when Differentiate Without Color is on.
-private struct StatusLabelStyle: LabelStyle {
-    let showGlyph: Bool
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 6) {
-            if showGlyph { configuration.icon.imageScale(.small) }
-            configuration.title
+        if playing {
+            button.prominentButton()
+        } else {
+            button.buttonStyle(.bordered).controlSize(.large)
         }
     }
 }

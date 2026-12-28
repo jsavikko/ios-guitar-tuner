@@ -10,22 +10,38 @@ struct RootView: View {
     @State private var showLibrary = false
     @State private var showSettings = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let pages = store.pages
-        VStack(spacing: 0) {
-            TabView(selection: $selection) {
-                ForEach(pages.indices, id: \.self) { index in
-                    TunerView(page: pages[index], engine: engine, onMyInstruments: { showMyInstruments = true }, onSettings: { showSettings = true })
-                        .tag(index)
+        NavigationStack {
+            VStack(spacing: 0) {
+                TabView(selection: $selection) {
+                    ForEach(pages.indices, id: \.self) { index in
+                        TunerView(page: pages[index], engine: engine).tag(index)
+                    }
+                    AddPage(store: store, onBrowse: { showLibrary = true }).tag(pages.count)
                 }
-                AddPage(store: store, onMyInstruments: { showMyInstruments = true }, onBrowse: { showLibrary = true })
-                    .tag(pages.count)
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                PageControl(names: pages.map(\.name) + ["Add instrument"], selection: animatedSelection)
+                    .frame(height: 44)
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            PageIndicator(pages: pages, selection: $selection)
+            .background(Color.tunerBackground.ignoresSafeArea())
+            .navigationTitle(current(pages)?.name ?? "New page",
+                             subtitle: current(pages).map { "\($0.tuning.name) · \($0.tuning.letters)" } ?? "")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("My instruments", systemImage: "list.bullet") { showMyInstruments = true }
+                }
+                if current(pages) != nil {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Tuner settings", systemImage: "slider.horizontal.3") { showSettings = true }
+                    }
+                }
+            }
         }
-        .background(Color.tunerBackground.ignoresSafeArea())
+        .tint(Color.tunerInk)
         .sheet(isPresented: $showLibrary) { LibrarySheet(store: store) }
         .sheet(isPresented: $showSettings) { SettingsSheet(store: store) }
         .fullScreenCover(isPresented: $showMyInstruments) { MyInstrumentsView(store: store) }
@@ -57,6 +73,16 @@ struct RootView: View {
             activate(new, pages: pages)
             if new < pages.count { try? store.setLastPage(pages[new].id) }
         }
+    }
+
+    private func current(_ pages: [TunerPage]) -> TunerPage? {
+        pages.indices.contains(selection) ? pages[selection] : nil
+    }
+
+    private var animatedSelection: Binding<Int> {
+        Binding(get: { selection }, set: { new in
+            withAnimation(reduceMotion ? nil : .timingCurve(0.2, 0, 0, 1, duration: 0.2)) { selection = new }
+        })
     }
 
     private func activate(_ index: Int, pages: [TunerPage]) {

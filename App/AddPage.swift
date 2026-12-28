@@ -4,7 +4,6 @@ import TunerCore
 /// Last pager page (DESIGN.md §2.2).
 struct AddPage: View {
     let store: InstrumentStore
-    var onMyInstruments: () -> Void
     var onBrowse: () -> Void
 
     private var quickAdd: [Instrument] {
@@ -22,7 +21,6 @@ struct AddPage: View {
 
     private var content: some View {
         VStack(spacing: 14) {
-            topBar
             Spacer(minLength: 0)
             card
             Spacer(minLength: 0)
@@ -32,39 +30,15 @@ struct AddPage: View {
         .padding(.bottom, 12)
     }
 
-    private var topBar: some View {
-        HStack {
-            Button(action: onMyInstruments) {
-                Image(systemName: "list.bullet").font(.system(size: 20)).frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("My instruments")
-            Spacer()
-            Text("New page").font(TunerFont.title).accessibilityAddTraits(.isHeader)
-            Spacer()
-            Color.clear.frame(width: 44, height: 44)
-        }
-    }
-
     private var card: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "plus").font(.system(size: 32, weight: .regular))
-                .frame(width: 72, height: 72)
-                .background(RoundedRectangle(cornerRadius: 12).fill(Color.tunerSurface))
-                .accessibilityHidden(true)
-            Text("Add an instrument").font(TunerFont.title).accessibilityAddTraits(.isHeader)
+        ContentUnavailableView {
+            Label("Add an instrument", systemImage: "plus")
+        } description: {
             Text("Pick one from the library. Instruments with the same tuning share a tuner page, so your swipe stays short.")
-                .font(TunerFont.manrope(16, .regular, relativeTo: .body)).lineSpacing(5)
-                .foregroundStyle(Color.tunerTextSecondary).multilineTextAlignment(.center).frame(maxWidth: 280)
-            Button(action: onBrowse) {
-                Text("Browse instruments").font(TunerFont.manrope(16, .bold, relativeTo: .body))
-                    .padding(.horizontal, 24).frame(height: 44)
-                    .foregroundStyle(Color.tunerBackground)
-                    .background(RoundedRectangle(cornerRadius: Metrics.radiusSmall).fill(Color.tunerInk))
-            }
+        } actions: {
+            Button("Browse instruments", action: onBrowse).prominentButton()
         }
-        .padding(.vertical, 40).padding(.horizontal, 24)
-        .frame(maxWidth: .infinity)
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.tunerInactive, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var quickAddSection: some View {
@@ -72,11 +46,8 @@ struct AddPage: View {
             Text("QUICK ADD").font(TunerFont.overline).tracking(0.96).accessibilityAddTraits(.isHeader)
             FlowLayout(spacing: 8, alignment: .leading) {
                 ForEach(quickAdd) { instrument in
-                    Button { try? store.add(instrument.id) } label: {
-                        Text(instrument.quickAddLabel ?? instrument.name).font(TunerFont.manrope(15, .regular, relativeTo: .subheadline))
-                            .padding(.horizontal, 16).frame(height: 44)
-                            .overlay(Capsule().stroke(Color.tunerInk, lineWidth: 1))
-                    }
+                    Button(instrument.quickAddLabel ?? instrument.name, systemImage: "plus") { try? store.add(instrument.id) }
+                    .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.large)
                     .accessibilityLabel("Add \(instrument.name)")
                 }
             }

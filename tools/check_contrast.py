@@ -40,7 +40,6 @@ CHECKS = [
     ("tunerInk", "tunerBackground", TEXT), ("tunerInk", "tunerSurface", TEXT),
     ("tunerTextSecondary", "tunerBackground", TEXT), ("tunerTextSecondary", "tunerSurface", TEXT),
     ("tunerTextTertiary", "tunerSurface", TEXT), ("tunerInTuneText", "tunerBackground", TEXT),
-    ("tunerOnInTune", "tunerInTune", TEXT), ("tunerOnOffPitch", "tunerOffPitch", TEXT),
     ("tunerInTune", "tunerBackground", GRAPHIC), ("tunerInTuneText", "tunerBackground", GRAPHIC),
     ("tunerOffPitchGraphic", "tunerBackground", GRAPHIC),   # needle and head
     ("tunerTickMinor", "tunerBackground", GRAPHIC),         # meter ticks

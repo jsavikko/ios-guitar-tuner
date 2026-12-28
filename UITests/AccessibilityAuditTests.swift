@@ -50,7 +50,7 @@ final class AccessibilityAuditTests: XCTestCase {
 
     func testAddPageAudit() throws {
         let app = launch()
-        app.buttons["Add instrument"].firstMatch.tap()
+        for _ in 0..<2 { app.swipeLeft() }   // Guitar, Guitalele, then the Add page
         XCTAssertTrue(app.buttons["Browse instruments"].waitForExistence(timeout: 5))
         try app.performAccessibilityAudit()
     }
