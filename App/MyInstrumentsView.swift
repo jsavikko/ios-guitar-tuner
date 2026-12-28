@@ -24,7 +24,7 @@ struct MyInstrumentsView: View {
                 } header: {
                     Text("Tuner pages").secondaryText()
                 } footer: {
-                    if pages.count > 1 { Text("Tap Edit to reorder.").secondaryText() }
+                    if pages.count > 1 { Text("Use a row's menu or Edit to reorder.").secondaryText() }
                 }
                 Section {
                     Button { showLibrary = true } label: {
@@ -58,23 +58,33 @@ struct MyInstrumentsView: View {
     }
 
     private func row(_ page: TunerPage, in pages: [TunerPage]) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(page.name).font(.headline)
-                Spacer()
-                Text(page.tuning.letters).font(.caption).foregroundStyle(Color.tunerTextSecondary)
+        let index = pages.firstIndex(of: page) ?? 0
+        return HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(page.name).font(.headline)
+                    Spacer()
+                    Text(page.tuning.letters).font(.caption).foregroundStyle(Color.tunerTextSecondary)
+                }
+                Text(page.instruments.map(\.shortName).joined(separator: ", "))
+                    .font(.subheadline).foregroundStyle(Color.tunerTextSecondary)
             }
-            Text(page.instruments.map(\.shortName).joined(separator: ", "))
-                .font(.subheadline).foregroundStyle(Color.tunerTextSecondary)
-        }
-        .accessibilityElement(children: .combine)
-        // Alternatives to dragging (WCAG 2.5.7), usable without entering Edit mode.
-        .accessibilityActions {
-            if let i = pages.firstIndex(of: page) {
-                if i > 0 { Button("Move up") { move(pages, from: i, to: i - 1) } }
-                if i < pages.count - 1 { Button("Move down") { move(pages, from: i, to: i + 1) } }
+            .accessibilityElement(children: .combine)
+            .accessibilityActions { moveButtons(pages, index: index) }
+            // Single-tap alternative to dragging (WCAG 2.5.7).
+            if pages.count > 1 {
+                Menu { moveButtons(pages, index: index) } label: {
+                    Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Reorder \(page.name)")
             }
         }
+    }
+
+    @ViewBuilder
+    private func moveButtons(_ pages: [TunerPage], index: Int) -> some View {
+        if index > 0 { Button("Move up", systemImage: "arrow.up") { move(pages, from: index, to: index - 1) } }
+        if index < pages.count - 1 { Button("Move down", systemImage: "arrow.down") { move(pages, from: index, to: index + 1) } }
     }
 
     private func move(_ pages: [TunerPage], from: Int, to: Int) {

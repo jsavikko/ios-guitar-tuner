@@ -43,7 +43,7 @@ struct AddPage: View {
 
     private var quickAddSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("QUICK ADD").font(TunerFont.overline).tracking(0.96).accessibilityAddTraits(.isHeader)
+            Text("Quick add").font(.headline).accessibilityAddTraits(.isHeader)
             FlowLayout(spacing: 8, alignment: .leading) {
                 ForEach(quickAdd) { instrument in
                     Button(instrument.quickAddLabel ?? instrument.name, systemImage: "plus") { try? store.add(instrument.id) }

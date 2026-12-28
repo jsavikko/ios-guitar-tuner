@@ -38,7 +38,6 @@ Two families. Standard Apple controls (below) use the **system font** and its te
 | `centsValue` | 20 / 700 | 0 | "+0.4 cents" |
 | `freqLine` | 15 / 400 | 0 | Frequency readout |
 | `hint` | 13–14 / 400 | 0 | Helper text, chip labels |
-| `overline` | 12 / 700, ALL CAPS | 0.08em | Section labels ("STRINGS") |
 | `meterLabel` | 12 / 700 | 0.03em | −50 … +50 scale labels |
 | `stringNumber` | 11 / 700 | 0.03em | String number on string buttons |
 
@@ -116,7 +115,7 @@ Top to bottom:
      - Flat: "Tighten the string to raise the pitch."
      - Sharp: "Loosen the string to lower the pitch."
 4. **Strings section** (gap 8)
-   - Header row: "STRINGS" (`overline`) left; "2 of 6 in tune" (13 pt, `textSecondary`) right.
+   - Header row: "Strings" (system headline) left; "2 of 6 in tune" (system subheadline, `textSecondary`) right.
    - 6 equal columns, gap 8. Each string button: height 64, radius 4, 1 pt `ink` border, content centered vertically with gap 4:
      - Note + octave, e.g. "E2" (18 / 700).
      - String number, 6 for the lowest down to 1 (`stringNumber`).
@@ -138,7 +137,7 @@ Top to bottom:
   - Label "Add an instrument" with `plus`.
   - Description: "Pick one from the library. Instruments with the same tuning share a tuner page, so your swipe stays short."
   - `.borderedProminent` button "Browse instruments", large. Opens the Library sheet.
-- "QUICK ADD" (`overline`), then wrapping `.bordered` capsule buttons, large, with `plus`: "Ukulele", "Bass (4-string)", "7-string guitar". Tapping one adds that instrument directly.
+- "Quick add" (system headline), then wrapping `.bordered` capsule buttons, large, with `plus`: "Ukulele", "Bass (4-string)", "7-string guitar". Tapping one adds that instrument directly.
 - Page indicator with the plus as current.
 
 ### 2.3 Instrument library (sheet)
@@ -170,7 +169,7 @@ Initial library (A4 = 440 Hz):
 
 - Full-screen `NavigationStack`: title "My instruments", close button leading, `EditButton` trailing (when there is more than one page).
 - Inset grouped `List`:
-  - Section "Tuner pages", footer "Tap Edit to reorder.": one row per page in pager order: name (headline) with tuning letters trailing, member names below (subheadline, secondary). Reorder with `.onMove` (Edit mode handles, or press and hold); rows also have Move up / Move down accessibility actions.
+  - Section "Tuner pages", footer "Use a row's menu or Edit to reorder.": one row per page in pager order: name (headline) with tuning letters trailing, member names below (subheadline, secondary). Reorder with `.onMove` (Edit mode handles, or press and hold); each row has a menu (`ellipsis.circle`, 44 × 44, "Reorder <page>") with Move up / Move down, also offered as accessibility actions.
   - "Add instrument" `.bordered` button with `plus`, large, full width. Opens the Library sheet.
   - Section "Switching": `Toggle` rows with label and help (footnote, secondary).
 
@@ -208,7 +207,7 @@ Initial library (A4 = 440 Hz):
 
 ### Microphone problems
 
-When capture can't run, the frequency line, meter and cents value are hidden and the hint is replaced by one sentence plus an action (button: `.borderedProminent`, large):
+When capture can't run, the frequency line, meter and cents value are hidden and the hint is replaced by one sentence (system subheadline, `ink`) plus an action (button: `.borderedProminent`, large):
 
 | State | Message | Button |
 | --- | --- | --- |

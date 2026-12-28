@@ -116,7 +116,7 @@ struct TunerView: View {
     private func captureIssue(_ message: String) -> some View {
         VStack(spacing: 10) {
             Text(message)
-                .font(TunerFont.hint).foregroundStyle(Color.tunerInk).multilineTextAlignment(.center)
+                .font(.subheadline).foregroundStyle(Color.tunerInk).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             if engine.needsSettings || engine.canRetry {
                 Button {
@@ -160,13 +160,13 @@ struct TunerView: View {
             let tunedText = TunerText.tunedCount(engine.tunedIndices(for: page.id).count, of: strings.count)
             ViewThatFits(in: .horizontal) {
                 HStack {
-                    Text("STRINGS").font(TunerFont.overline).tracking(0.96).accessibilityAddTraits(.isHeader)
+                    Text("Strings").font(.headline).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Text(tunedText).font(TunerFont.chip).foregroundStyle(Color.tunerTextSecondary)
+                    Text(tunedText).font(.subheadline).foregroundStyle(Color.tunerTextSecondary)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("STRINGS").font(TunerFont.overline).tracking(0.96).accessibilityAddTraits(.isHeader)
-                    Text(tunedText).font(TunerFont.chip).foregroundStyle(Color.tunerTextSecondary)
+                    Text("Strings").font(.headline).accessibilityAddTraits(.isHeader)
+                    Text(tunedText).font(.subheadline).foregroundStyle(Color.tunerTextSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

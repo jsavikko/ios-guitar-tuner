@@ -17,7 +17,7 @@ These are what the Nutrition Labels are judged on. Each must work with VoiceOver
 | T2 | Read note, cents, state; tune a string | One combined VoiceOver value, refreshed at most once per second. Too slow to tune by; no non-visual feedback except one light haptic on entering in tune. |
 | T3 | Select a string manually | Buttons with selected trait. |
 | T4 | Switch pages, including Add | System page control (adjustable, labelled with the page name), so there is a non-swipe route. |
-| T5 | Add, remove, reorder instruments | Standard list: Edit mode handles, press and hold to drag, and Move up/down accessibility actions. |
+| T5 | Add, remove, reorder instruments | Standard list: a Move up / Move down menu on each row, Edit mode handles, press and hold to drag, and accessibility actions. |
 | T6 | Play and stop the reference tone | Label-in-name fixed (2.5.3). |
 | T7 | Change settings | Standard form with stepper and switch. Not yet verified at large text. |
 
@@ -72,7 +72,7 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 | 2.5.2 Pointer cancellation | Supports | Standard SwiftUI buttons act on release. | |
 | 2.5.3 Label in name | Implemented, verify | Reference tone: name "Ref. tone"/"Stop reference tone" plus Voice Control input labels. Strings: "E2, string 6" matches the visible order. |  |
 | 2.5.4 Motion actuation | N/A | No motion input. | |
-| 2.5.7 Dragging movements | Implemented, verify | Reordering in My instruments needs a drag (system Edit mode) or the Move up / Move down accessibility actions. There is no single-tap button for people who cannot drag and use no assistive technology: verify, and add one if the gap matters. |  |
+| 2.5.7 Dragging movements | Implemented, verify | Each row in My instruments has a single-tap menu with Move up / Move down, besides dragging. |  |
 | 2.5.8 Target size (minimum) | Supports | Custom controls are at least 44 × 44 pt. Standard segmented control, stepper and page control use system sizes (about 32 pt high), above the 24 px minimum. |  |
 
 ### 3 Understandable
@@ -165,7 +165,7 @@ Guitar Tuner aims to meet WCAG 2.2 Level AA and EN 301 549 for non-web software 
 Collected during milestone 4a; none can be done from the code alone.
 
 1. **On-device test run** (manual script above) with VoiceOver, Voice Control, Switch Control, Full Keyboard Access, AX5 text, Increase Contrast, Differentiate Without Color, Reduce Motion, landscape. Record results here.
-2. **UI audit tests fail.** First run 28 Dec 2026 (iOS 27.0 simulator): 99 findings with the standard controls, against 118 for the earlier custom design. They are: 73 "Dynamic Type font sizes are partially unsupported", 20 "Text clipped", 4 "Potentially inaccessible text" and 2 "Contrast failed" (the "Add instrument" text). Triage and fix, or record why each is a false positive. Run with `xcodebuild test -scheme GuitarTuner -destination 'platform=iOS Simulator,name=<device>'`.
+2. **UI audit tests fail.** First run 28 Dec 2026 (iOS 27.0 simulator): 95 findings with the standard controls, against 118 for the earlier custom design. They are: 73 "Dynamic Type font sizes are partially unsupported", 18 "Text clipped" and 4 "Potentially inaccessible text". Triage and fix, or record why each is a false positive. Run with `xcodebuild test -scheme GuitarTuner -destination 'platform=iOS Simulator,name=<device>'`.
 3. **Daily VoiceOver user** to tune all six strings (the 4a gate); ideally also a Deaf or hard-of-hearing musician. Check the haptic direction pulses feel distinct and whether VoiceOver speech disturbs detection.
 4. **Visual approval** of the darker meter ticks and the new `offPitchGraphic` needle colour (with a designer), and of the landscape layout.
 5. **Bold Text:** decide how to support it with Manrope (bundle a heavier weight and switch on `legibilityWeight`, or accept the gap and do not claim it).
