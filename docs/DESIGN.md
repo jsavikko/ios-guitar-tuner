@@ -15,64 +15,64 @@ Measurements are in points (pt) for a 390 × 844 pt iPhone screen. Respect safe 
 | `background` | `#FDFCFD` | Screen background (Off-white) |
 | `ink` | `#0F0F0F` | Primary text, borders, selected fills (Anthracite) |
 | `inTune` | `#007A5E` | In-tune state, positive notes, toggle on (Green) |
-| `offPitch` | `#FF8064` | Flat / sharp state (Orange) |
 | `surface` | `#E1DCD7` | Chips, cards, "Added" buttons (Cream) |
 | `tickMinor` | `#857B72` | Meter ticks, sheet grabber (Stone, darkened from `#C4B8AB` to reach 3:1, Nov 2026) |
-| `offPitchGraphic` | `#E04E26` | Needle and head for flat / sharp (darker Orange; `offPitch` stays for the status pill fill) |
+| `offPitchGraphic` | `#E04E26` | Needle and head for flat / sharp (darker Orange); also the flat / sharp status icon |
 | `textSecondary` | `#505A5F` | Secondary text, hints, captions |
 | `textTertiary` | `#3F474B` | Small labels on Cream cards |
 | `inactive` | `#767676` | Inactive page dots, toggle off, dashed borders |
 | `inTuneBand` | `#007A5E` at 14% opacity | ±3 cent zone behind the meter |
 
-Text on fills: `background` text on `ink` and `inTune`; `ink` text on `offPitch` and `surface`.
+Text on fills: `background` text on `ink`; `ink` text on `surface`.
 
 State must never rely on color alone: the needle position, status label, and cents text always carry it too.
 
 ### Typography
 
-One family: **Manrope** (Google Fonts, SIL Open Font License). Bundle the Regular (400), Medium (500), and Bold (700) TTFs and register them under `UIAppFonts` in Info.plist.
+Two families. Standard Apple controls (below) use the **system font** and its text styles. The tuner's own content (note, readouts, meter, strings, chips, hints) uses **Manrope** (Google Fonts, SIL Open Font License). Bundle the Regular (400), Medium (500), and Bold (700) TTFs and register them under `UIAppFonts` in Info.plist.
 
 | Style | Size / weight | Tracking | Use |
 | --- | --- | --- | --- |
 | `noteDisplay` | 120 / 500 | −0.02em | Note name on the tuner |
 | `octave` | 32 / 500 | 0 | Octave digit next to the note |
-| `title` | 24 / 500, line height 1.3 | 0 | Screen titles |
 | `centsValue` | 20 / 700 | 0 | "+0.4 cents" |
-| `rowTitle` | 16–18 / 700 | 0 | List row names, card titles, "Done" |
-| `body` | 16 / 400, line height 1.5 | 0 | Body copy, input text |
-| `button` | 15–16 / 700 | 0.02em | Buttons, segmented control |
 | `freqLine` | 15 / 400 | 0 | Frequency readout |
-| `status` | 14 / 700 | 0.03em | Status pill |
 | `hint` | 13–14 / 400 | 0 | Helper text, chip labels |
 | `overline` | 12 / 700, ALL CAPS | 0.08em | Section labels ("STRINGS") |
-| `tuningMenu` | 12 / 700, ALL CAPS | 0.06em | Tuning selector under the title |
 | `meterLabel` | 12 / 700 | 0.03em | −50 … +50 scale labels |
 | `stringNumber` | 11 / 700 | 0.03em | String number on string buttons |
 
-Support Dynamic Type for all text except `noteDisplay`, `octave`, and the meter labels (cap or keep fixed there so the layout holds).
+All text supports Dynamic Type, including `noteDisplay`, `octave` and the meter labels.
+
+### Standard controls
+
+Buttons, bars, lists, pickers and other controls are stock SwiftUI / UIKit components with their default shape, size and font (Dec 2026). Don't restyle them; only these choices are ours:
+
+- **Tint** is `ink` for the whole app, not system blue (blue text on the bordered fill misses 4.5:1). Switches are tinted `inTune`.
+- A **prominent** button's label is `background`, so it stays readable in dark mode.
+- The **iOS 26+ look** (glass toolbar buttons, subtitle, confirm / close roles) is the reference. iOS 17–18 shows the same controls in that system's style, with "Done" and a `xmark` button.
+
+Custom by design (no standard equivalent): note display, meter, string buttons, instrument chips.
 
 ### Spacing, shape, touch
 
 - Spacing scale: 4, 8, 12, 16, 20, 24, 32, 40.
 - Screen side margin: 20. Vertical gap between major blocks: 14 on the tuner, 16 elsewhere.
-- Corner radius: **4** for buttons, inputs, string buttons; **12** for cards; **fully round** for chips, pills, toggles.
-- Borders: 1 pt `ink` on outlined controls.
-- Minimum touch target: 44 × 44.
+- Custom elements: corner radius **4** and a 1 pt `ink` border on string buttons; chips are fully round. Standard controls keep their own shape.
+- Minimum touch target: 44 × 44. Exception: the standard segmented control and stepper are about 32 pt high; we keep Apple's size (it meets WCAG 2.5.8).
 - Flat design: no shadows on resting elements.
 
 ### Icons
 
 Outline icons, 1.75–2 pt stroke, rounded caps and joins, colored with the surrounding text. SF Symbols equivalents are fine:
 
-| Icon | Size | SF Symbol |
-| --- | --- | --- |
-| My instruments | 24 | `list.bullet` |
-| Settings | 24 | `slider.horizontal.3` |
-| Tuning menu chevron | 16 | `chevron.down` |
-| Reference tone | 18 | `play` |
-| Add | 12–32 | `plus` |
-| Close | 24 | `xmark` |
-| Reorder grip | 20 | `line.3.horizontal` |
+| Icon | SF Symbol |
+| --- | --- |
+| My instruments | `list.bullet` |
+| Settings | `slider.horizontal.3` |
+| Reference tone | `play.fill` / `stop.fill` |
+| Status | `checkmark.circle.fill` / `arrow.up.circle.fill` / `arrow.down.circle.fill` |
+| Add | `plus` |
 
 ### Motion
 
@@ -91,16 +91,16 @@ Navigation: a horizontal pager of **tuner pages**, one per distinct tuning, foll
 
 Top to bottom:
 
-1. **Top bar**
-   - Left: My instruments button, 44 × 44, opens My instruments.
-   - Center: page title (`title`, e.g. "Guitar"). Below it the tuning selector button (`tuningMenu`, `textSecondary`, e.g. "STANDARD · E A D G B E" plus a 16 pt chevron). Tapping it opens a tuning menu.
-   - Right: Settings button, 44 × 44.
+1. **Top bar** (navigation bar, inline title)
+   - Leading toolbar button: My instruments (`list.bullet`), opens My instruments.
+   - Title: page name, e.g. "Guitar". Subtitle: tuning, e.g. "Standard · E A D G B E" (iOS 17–18: a two-line principal item). The tuning menu (milestone 5) is the title menu.
+   - Trailing toolbar button: Settings (`slider.horizontal.3`).
 2. **Instrument chips** (centered, wrapping, gap 8): one per instrument on this page. Height 28, horizontal padding 12, fully round, `surface` fill, 13 pt regular. Example: "Classical (nylon)", "Steel-string", "Electric".
 3. **Reading area** (fills remaining height, centered, gap 14):
-   - **Status pill**: height 32, padding 0 16, fully round, `status` style.
-     - In tune: `inTune` fill, `background` text, "In tune".
-     - Flat: `offPitch` fill, `ink` text, "Flat".
-     - Sharp: `offPitch` fill, `ink` text, "Sharp".
+   - **Status**: a `Label` in headline style with a filled icon. The icon and text are always both shown.
+     - In tune: `checkmark.circle.fill` in `inTune`, "In tune" in `inTuneText`.
+     - Flat: `arrow.up.circle.fill` in `offPitchGraphic`, "Flat" in `ink`.
+     - Sharp: `arrow.down.circle.fill` in `offPitchGraphic`, "Sharp" in `ink`.
    - **Note**: note letter in `noteDisplay`, octave digit in `octave` (`textSecondary`), top-aligned, digit offset 14 down.
    - **Frequency line** (`freqLine`, `textSecondary`): "82.43 Hz · target 82.41 Hz", two decimals.
    - **Meter** (full width, 72 high):
@@ -122,38 +122,30 @@ Top to bottom:
      - Tuned marker: 16 × 3 bar, radius 2, `inTune` when that string is in tune, otherwise transparent (keep the space).
    - Selected: `ink` fill, `background` text. Unselected: `background` fill, `ink` text.
    - Order: lowest string on the left.
-5. **Controls row** (gap 8)
-   - Segmented control "Auto | Manual": fills the remaining width, height 44, 1 pt `ink` border, radius 4, two equal halves, `button` style. Selected half `ink` fill + `background` text.
-   - Reference tone button: height 44, padding 0 16, 1 pt `ink` border, radius 4, play icon + "Ref. tone".
+5. **Controls row** (gap 8; stacks vertically when it doesn't fit)
+   - Segmented `Picker` "Auto | Manual", fills the remaining width.
+   - Reference tone: `.bordered` button, large control size, "Ref. tone" with `play.fill`. While playing: `.borderedProminent`, "Stop" with `stop.fill`.
 6. **Mode hint** (13 pt, `textSecondary`, centered)
    - Auto: "Auto picks the string closest to what you play."
    - Manual: "Locked to the selected string. Tap another to switch."
-7. **Page indicator** (centered, gap 4): one item per tuner page, then a plus for the Add page.
-   - Current: 20 × 8 pill, `ink`. Others: 8 × 8 dot, `inactive`. Add page: 12 pt plus, `ink` when current, `inactive` otherwise.
-   - Tapping an item jumps to that page.
+7. **Page indicator**: a `UIPageControl`, one dot per tuner page, with a `plus` as the image of the last (Add) page. Current dot `ink`, others `inactive`. Tapping or adjusting it changes the page.
 
 ### 2.2 Add instrument page (last pager page)
 
-- Top bar: My instruments button left, title "New page" centered, empty 44 × 44 on the right for balance.
-- Card, vertically centered: 2 pt dashed `inactive` border, radius 12, padding 40 vertical / 24 horizontal, centered content, gap 16:
-  - Icon tile 72 × 72, `surface`, radius 12, 32 pt plus in `ink`.
-  - "Add an instrument" (`title`).
-  - Body (16 / 400 / 1.5, `textSecondary`, max width 280): "Pick one from the library. Instruments with the same tuning share a tuner page, so your swipe stays short."
-  - Primary button "Browse instruments": height 44, padding 0 24, `ink` fill, `background` text, 16 / 700, radius 4. Opens the Library sheet.
-- "QUICK ADD" (`overline`), then wrapping chips (gap 8): height 44, padding 0 16, 1 pt `ink` border, fully round, 15 pt. Examples: "Ukulele", "Bass (4-string)", "7-string guitar". Tapping one adds that instrument directly.
+- Navigation bar: My instruments button leading, title "New page".
+- `ContentUnavailableView`, vertically centered:
+  - Label "Add an instrument" with `plus`.
+  - Description: "Pick one from the library. Instruments with the same tuning share a tuner page, so your swipe stays short."
+  - `.borderedProminent` button "Browse instruments", large. Opens the Library sheet.
+- "QUICK ADD" (`overline`), then wrapping `.bordered` capsule buttons, large, with `plus`: "Ukulele", "Bass (4-string)", "7-string guitar". Tapping one adds that instrument directly.
 - Page indicator with the plus as current.
 
 ### 2.3 Instrument library (sheet)
 
-- Grabber: 36 × 5, radius 3, `tickMinor`, centered at the top.
-- Header: "Instrument library" (`title`) left; "Done" (16 / 700, underlined, offset 4) right, closes the sheet.
-- Search: label "Search" (14 / 700, tracking 0.04em) 4 above a field; height 48, padding 0 16, 1 pt `ink` border (3 pt when focused), radius 4, 16 pt text, placeholder "Guitar, ukulele, bass…".
-- Sections with `overline` headers: "GUITARS", "OTHER STRINGED".
-- Row: padding 8 vertical, 1 pt `surface` bottom divider, gap 12.
-  - Left column (gap 2): name (16 / 700), tuning as "E2 A2 D3 G3 B3 E4" (13 pt, tracking 0.03em, `textSecondary`), grouping note (13 pt).
-  - Right: toggle button 92 × 44, radius 4, 1 pt `ink` border, `button` style.
-    - Not added: `ink` fill, `background` text, "Add".
-    - Added: `surface` fill, `ink` text, "Added". Tapping removes it.
+- A sheet with the system drag indicator and a `NavigationStack`: title "Instrument library", confirm ("Done") toolbar button.
+- Search: `.searchable`, prompt "Guitar, ukulele, bass…", always shown. No results: `ContentUnavailableView` "No instruments match “query”."
+- Inset grouped `List`, one `Section` per family: "Guitars", "Other stringed".
+- Row: name (body), tuning "E2 A2 D3 G3 B3 E4" and the grouping note (both footnote); trailing `.bordered` button "Add" / "Added". Tapping "Added" removes it.
 - Grouping note text (computed live):
   - Added, shares its tuning with other added instruments: "Shares a tuner page with N other(s)", in `inTune`.
   - Added, unique tuning: "Has its own tuner page", in `textSecondary`.
@@ -175,16 +167,11 @@ Initial library (A4 = 440 Hz):
 
 ### 2.4 My instruments
 
-- Top bar: Close (44 × 44, `xmark`) left, "My instruments" (`title`) centered.
-- Scrollable content, gap 12:
-  - "TUNER PAGES · DRAG TO REORDER" (`overline`).
-  - One card per tuner page, in pager order: `surface` fill, radius 12, padding 12 top / 16 right / 16 bottom / 8 left.
-    - Left: grip icon (20 pt, `textSecondary`) in a 28 wide column; drag to reorder pages.
-    - Title row: page name (18 / 700) left; tuning letters, e.g. "E A D G B E" (12 / 700, tracking 0.04em, `textTertiary`), right.
-    - Member chips (gap 6): height 26, padding 0 10, fully round, `background` fill, 13 pt.
-  - "Add instrument" button: full width, height 44, 1 pt `ink` border, radius 4, plus icon + label. Opens the Library sheet.
-  - "SWITCHING" (`overline`, 8 extra above).
-  - Toggle rows: padding 8 vertical, 1 pt `surface` bottom divider. Label (16 / 700) and help (13 / 1.4, `textSecondary`) on the left; switch on the right.
+- Full-screen `NavigationStack`: title "My instruments", close button leading, `EditButton` trailing (when there is more than one page).
+- Inset grouped `List`:
+  - Section "Tuner pages", footer "Tap Edit to reorder.": one row per page in pager order: name (headline) with tuning letters trailing, member names below (subheadline, secondary). Reorder with `.onMove` (Edit mode handles, or press and hold); rows also have Move up / Move down accessibility actions.
+  - "Add instrument" `.bordered` button with `plus`, large, full width. Opens the Library sheet.
+  - Section "Switching": `Toggle` rows with label and help (footnote, secondary).
 
 | Toggle | Help text | Default |
 | --- | --- | --- |
@@ -192,7 +179,7 @@ Initial library (A4 = 440 Hz):
 | Follow what I play | Jump to the page whose strings match the note you play. | Off |
 | Open last used page | Start where you left off. | On |
 
-- Switch: native `Toggle` tinted `inTune` (designed as 52 × 32 track, 26 pt knob, `inactive` when off).
+- Switches: tinted `inTune`.
 - Turning grouping off immediately shows one card per instrument (e.g. three guitar cards instead of one).
 
 ---
@@ -211,9 +198,16 @@ Initial library (A4 = 440 Hz):
 
 ---
 
+### 2.5 Settings (sheet)
+
+- Same sheet chrome as the library: drag indicator, title "Settings", confirm button. Medium and large detents.
+- `Form`:
+  - Section "A4 reference": `Stepper` showing "440 Hz", 432–446 in 1 Hz steps; "Reset to 440 Hz" `.bordered` button when changed; footer "The pitch of the A above middle C. Every string target is computed from it. Standard is 440 Hz; range 432–446 Hz."
+  - Section "Screen": `Toggle` "Keep screen on while tuning", help "Stops the screen from locking while a tuner page is open. It locks as usual after 5 minutes without sound."
+
 ### Microphone problems
 
-When capture can't run, the frequency line, meter and cents value are hidden and the hint is replaced by one sentence plus an action (button: `ink` fill, height 44):
+When capture can't run, the frequency line, meter and cents value are hidden and the hint is replaced by one sentence plus an action (button: `.borderedProminent`, large):
 
 | State | Message | Button |
 | --- | --- | --- |
@@ -223,16 +217,16 @@ When capture can't run, the frequency line, meter and cents value are hidden and
 
 ### Hidden until their milestones
 
-The tuning menu chevron (alternate tunings, milestone 5) and the "Follow what I play" toggle (milestone 6) are not shown in v1; the specs above remain the target.
+The tuning menu (alternate tunings, milestone 5) and the "Follow what I play" toggle (milestone 6) are not shown in v1; the specs above remain the target.
 
 ## 4. Accessibility
 
 - VoiceOver on the reading area reads one combined value, e.g. "E2, 0.4 cents sharp, in tune". Update it at most once per second.
 - String buttons: label "E2, string 6" (visible order, so Voice Control and VoiceOver agree), with ", in tune" when tuned and the selected trait when selected.
 - Icon-only buttons: labels "My instruments", "Tuner settings", "Close". The reference tone button is named "Ref. tone" / "Stop reference tone" (contains the visible text).
-- Haptics: one light tap on entering in tune; with VoiceOver on, off-pitch strings also pulse (flat: one soft pulse, sharp: two sharp pulses, about every 0.8 s). With Differentiate Without Color on, the status pill adds ✓, ▲ (flat) or ▼ (sharp).
+- Haptics: one light tap on entering in tune; with VoiceOver on, off-pitch strings also pulse (flat: one soft pulse, sharp: two sharp pulses, about every 0.8 s). The status label always carries an icon, so it never relies on color.
 - All text scales to the largest accessibility size; string buttons go three per row at accessibility sizes; landscape uses two columns.
-- Page indicator items: labels with the page name ("Guitar", "Guitalele", "Add instrument").
+- Page indicator: the system page control, labelled with the current page name.
 - Contrast meets WCAG AA for text with the color pairings in section 1.
 - Full requirements, targets (WCAG 2.2 AA via WCAG2ICT, EN 301 549, Apple HIG and Nutrition Labels) and verification are in `docs/PLAN.md` "Accessibility and compliance"; milestone 4a implements them. This section is the minimum; where they differ, the stricter one applies. In particular the light-mode contrast exceptions in section 5 are to be removed, not kept (graphics need 3:1), and fixed-size note/meter text is to be made scalable.
 
@@ -253,55 +247,10 @@ Follows the system setting. Colors live in `App/Assets.xcassets` with light and 
 | `textSecondary` | `#505A5F` | `#A7AEB2` | |
 | `textTertiary` | `#3F474B` | `#C3C9CC` | |
 | `inactive` | `#767676` | `#8E8E8E` | |
-| `inTune` | `#007A5E` | `#007A5E` | fills (status pill, toggle) |
+| `inTune` | `#007A5E` | `#007A5E` | status icon, toggle |
 | `inTuneText` | `#007A5E` | `#34C79F` | green text, needle, tuned marker; `inTune` is only 3.6:1 on dark |
-| `offPitch` | `#FF8064` | `#FF8064` | |
-| `onInTune` | `#FDFCFD` | `#FDFCFD` | text on `inTune`; does not swap |
-| `onOffPitch` | `#0F0F0F` | `#0F0F0F` | text on `offPitch`; `ink` would be 2.4:1 in dark |
 | `inTuneBand` | `inTune` 14% | `inTune` 40% | ±3 cent zone; 14% is invisible on dark |
 
-No contrast exceptions remain (milestone 4a task 2). `offPitch` (2.41:1 on Off-white) is used only as the status pill fill, where the label text (`onOffPitch`, 4.5:1+) carries the state; the needle uses `offPitchGraphic` (3.9:1). `tickMinor` is now `#857B72` (4.0:1). Every pairing is checked in four appearances (light, dark, and both with Increase Contrast) by `tools/check_contrast.py`, which fails the build on any miss.
+No contrast exceptions remain (milestone 4a task 2). `tickMinor` is now `#857B72` (4.0:1). Every pairing is checked in four appearances (light, dark, and both with Increase Contrast) by `tools/check_contrast.py`, which fails the build on any miss.
 
 Increase Contrast variants (asset catalog "High Contrast" slots; `tickMinor`, `offPitchGraphic`, `textSecondary`, `textTertiary`, `inactive`, `inTuneText`, `inTune` (light), `inTuneBand`) are darker in light and lighter in dark so each pairing gains margin. The ±3 cent band is a supplementary backdrop: the zone is also stated by the status label and the cents text, and the needle and centre tick over it are checked at 3:1.
-
----
-
-## 6. SwiftUI starting point
-
-```swift
-import SwiftUI
-
-extension Color {
-    static let tunerBackground = Color(hex: 0xFDFCFD)
-    static let tunerInk        = Color(hex: 0x0F0F0F)
-    static let tunerInTune     = Color(hex: 0x007A5E)
-    static let tunerOffPitch   = Color(hex: 0xFF8064)
-    static let tunerSurface    = Color(hex: 0xE1DCD7)
-    static let tunerTickMinor  = Color(hex: 0xC4B8AB)
-    static let tunerTextSecondary = Color(hex: 0x505A5F)
-    static let tunerTextTertiary  = Color(hex: 0x3F474B)
-    static let tunerInactive   = Color(hex: 0x767676)
-
-    init(hex: UInt32) {
-        self.init(
-            red:   Double((hex >> 16) & 0xFF) / 255,
-            green: Double((hex >> 8) & 0xFF) / 255,
-            blue:  Double(hex & 0xFF) / 255
-        )
-    }
-}
-
-enum TunerFont {
-    static func manrope(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        let name: String
-        switch weight {
-        case .bold:   name = "Manrope-Bold"
-        case .medium: name = "Manrope-Medium"
-        default:      name = "Manrope-Regular"
-        }
-        return .custom(name, size: size)
-    }
-}
-```
-
-Put colors in the asset catalog instead once dark mode is designed, so light and dark variants switch automatically.
