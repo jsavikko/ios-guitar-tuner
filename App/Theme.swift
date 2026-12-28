@@ -31,8 +31,6 @@ enum TunerFont {
     }
 
     static let noteDisplay = manrope(120, .medium, relativeTo: .largeTitle)
-    static let title = manrope(24, .medium, relativeTo: .title2)
-    static let button = manrope(15, .bold, relativeTo: .subheadline)
     static let octave = manrope(32, .medium, relativeTo: .title)
     static let centsValue = manrope(20, .bold, relativeTo: .title3)
     static let freqLine = manrope(15, .regular, relativeTo: .subheadline)
