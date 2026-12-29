@@ -6,11 +6,7 @@ Audited at milestone 4. The app has **no third-party code dependencies**: no Swi
 
 ## Bundled in the app
 
-| Component | Where | License | Notes |
-| --- | --- | --- | --- |
-| Manrope (variable font, v4.505) | `App/Fonts/Manrope.ttf`, registered via `UIAppFonts` | SIL Open Font License 1.1 | Copyright 2019 The Manrope Project Authors, https://github.com/googlefonts/manrope. Free to bundle and redistribute with software; may not be sold on its own, and the license text and copyright must travel with it. |
-
-**TODO:** add the full OFL 1.1 text next to the font (`App/Fonts/OFL.txt`, copied from the upstream repository) and show the Manrope notice in the app (e.g. a Settings > About line) or in the App Store listing. The OFL permits use in a free, open-source app; the font file embeds the copyright and license pointer, which is retained.
+No third-party components. Text uses the system font (the bundled Manrope font was removed on 29 Dec 2026).
 
 ## Apple system frameworks (not redistributed)
 

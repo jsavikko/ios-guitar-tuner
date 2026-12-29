@@ -29,19 +29,20 @@ State must never rely on color alone: the needle position, status label, and cen
 
 ### Typography
 
-Two families. Standard Apple controls (below) use the **system font** and its text styles. The tuner's own content (note, readouts, meter, strings, chips, hints) uses **Manrope** (Google Fonts, SIL Open Font License). Bundle the Regular (400), Medium (500), and Bold (700) TTFs and register them under `UIAppFonts` in Info.plist.
+One family: the **system font**, with system text styles everywhere so Dynamic Type and Bold Text work. No bundled fonts.
 
-| Style | Size / weight | Tracking | Use |
-| --- | --- | --- | --- |
-| `noteDisplay` | 120 / 500 | −0.02em | Note name on the tuner |
-| `octave` | 32 / 500 | 0 | Octave digit next to the note |
-| `centsValue` | 20 / 700 | 0 | "+0.4 cents" |
-| `freqLine` | 15 / 400 | 0 | Frequency readout |
-| `hint` | 13–14 / 400 | 0 | Helper text, chip labels |
-| `meterLabel` | 12 / 700 | 0.03em | −50 … +50 scale labels |
-| `stringNumber` | 11 / 700 | 0.03em | String number on string buttons |
+| Content | Style |
+| --- | --- |
+| Note name | 120 pt medium, scales with `largeTitle` |
+| Octave digit | `largeTitle`, medium |
+| Cents value | `title3`, bold |
+| Frequency line, hints | `subheadline` |
+| Instrument chips, mode hint | `footnote` |
+| String note / number | `headline` bold / `caption2` bold |
+| Meter scale labels | `caption`, bold |
+| Section headers ("Strings", "Quick add") | `headline` |
 
-All text supports Dynamic Type, including `noteDisplay`, `octave` and the meter labels.
+All text supports Dynamic Type, including the note size, the octave style and the meter labels.
 
 ### Standard controls
 
@@ -101,15 +102,15 @@ Top to bottom:
      - In tune: `checkmark.circle.fill` in `inTune`, "In tune" in `inTuneText`.
      - Flat: `arrow.up.circle.fill` in `offPitchGraphic`, "Flat" in `ink`.
      - Sharp: `arrow.down.circle.fill` in `offPitchGraphic`, "Sharp" in `ink`.
-   - **Note**: note letter in `noteDisplay`, octave digit in `octave` (`textSecondary`), top-aligned, digit offset 14 down.
-   - **Frequency line** (`freqLine`, `textSecondary`): "82.43 Hz · target 82.41 Hz", two decimals.
+   - **Note**: note letter in the note size, octave digit in the octave style (`textSecondary`), top-aligned, digit offset 14 down.
+   - **Frequency line** (subheadline, `textSecondary`): "82.43 Hz · target 82.41 Hz", two decimals.
    - **Meter** (full width, 72 high):
      - 21 ticks evenly spaced from −50 to +50 cents (every 5 cents), 2 wide, bottom-aligned, radius 1.
      - Tick heights: center 56 (`ink`), ±25 and ±50 at 36 (`tickMinor`), others 20 (`tickMinor`).
      - In-tune band: ±3 cents wide (6% of the width), full height, `inTuneBand`, radius 4.
      - Needle: 4 wide, from 4 below the top to the bottom, radius 2, plus a 16 pt circular head at the top. Color `inTune` when in tune, else `offPitch`. Position = (clamped cents + 50) / 100 of the width; clamp to ±50.
-     - Scale labels 8 below the meter: "−50  −25  0  +25  +50" (`meterLabel`, `textSecondary`), spread edge to edge. If they don't fit at large text sizes, show −50, 0, +50, then only −50 and +50.
-   - **Cents value** (`centsValue`): "+0.4 cents", "−14.0 cents". One decimal; use a true minus sign (−).
+     - Scale labels 8 below the meter: "−50  −25  0  +25  +50" (caption bold, `textSecondary`), spread edge to edge. If they don't fit at large text sizes, show −50, 0, +50, then only −50 and +50.
+   - **Cents value** (title3 bold): "+0.4 cents", "−14.0 cents". One decimal; use a true minus sign (−).
    - **Hint** (14 pt, `textSecondary`, centered):
      - In tune: "Hold steady. You are within ±3 cents."
      - Flat: "Tighten the string to raise the pitch."
@@ -118,7 +119,7 @@ Top to bottom:
    - Header row: "Strings" (system headline) left; "2 of 6 in tune" (system subheadline, `textSecondary`) right.
    - 6 equal columns, gap 8. Each string button: height 64, radius 4, 1 pt `ink` border, content centered vertically with gap 4:
      - Note + octave, e.g. "E2" (18 / 700).
-     - String number, 6 for the lowest down to 1 (`stringNumber`).
+     - String number, 6 for the lowest down to 1 (caption2 bold).
      - Tuned marker: 16 × 3 bar, radius 2, `inTune` when that string is in tune, otherwise transparent (keep the space).
    - Selected: `ink` fill, `background` text. Unselected: `background` fill, `ink` text.
    - Order: lowest string on the left.

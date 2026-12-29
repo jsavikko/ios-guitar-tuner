@@ -10,14 +10,13 @@ Status after milestone 4. Items marked **You** need your Apple Developer account
 - [ ] **You:** run the device checks that gate milestones 1 and 2 (real pluck recordings per string, on-device tuning, audible reference tone, haptic on entering tune).
 - [ ] Archive: `xcodebuild -project GuitarTuner.xcodeproj -scheme GuitarTuner -configuration Release -destination 'generic/platform=iOS' archive` (after setting the team), then upload from Xcode Organizer.
 
-Verified here: Release build for the iOS device SDK compiles (unsigned); bundle contains `PrivacyInfo.xcprivacy`, Manrope, `ITSAppUsesNonExemptEncryption = NO`, iPhone-only, iOS 17.0 minimum. Debug launch arguments (`-demoHz`, `-inMemory`, `-harness`) are compiled out of Release.
+Verified here: Release build for the iOS device SDK compiles (unsigned); bundle contains `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption = NO`, iPhone-only, iOS 17.0 minimum. Debug launch arguments (`-demoHz`, `-inMemory`, `-harness`) are compiled out of Release.
 
 ## Open source
 
 - License: **MIT** (`LICENSE`, copyright 2026 Janne Savikko). Compatible with App Store distribution. If the copyright holder should be Futurice instead, change the name in `LICENSE`.
 - [ ] **You:** before making the repository public, check with Futurice who owns the code and whether the Futurice name and green may be used (see `docs/THIRD_PARTY.md`).
-- [ ] Add the Manrope OFL text and notice (TODO in `docs/THIRD_PARTY.md`).
-- Third-party components: only Manrope (OFL 1.1), documented in `docs/THIRD_PARTY.md`.
+- Third-party components: none bundled (see `docs/THIRD_PARTY.md`).
 
 ## Design TODOs
 

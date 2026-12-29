@@ -19,7 +19,6 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        UIAppFonts: [Manrope.ttf]
         CFBundleDisplayName: Guitar Tuner
         ITSAppUsesNonExemptEncryption: false
         NSMicrophoneUsageDescription: "The microphone is used to hear the string you play and show how far it is from tune."

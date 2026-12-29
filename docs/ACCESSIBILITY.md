@@ -114,7 +114,7 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 | Sufficient Contrast | Supports | 4.5:1 text and 3:1 graphics in four appearances. Confirm visually on device. |
 | Reduced Motion | Supports | Needle easing and the page-indicator animation are disabled with Reduce Motion; the pager transition is system-owned. To confirm on device. |
 | Captions, Audio Descriptions | N/A | No video or speech media; decide how to declare it per Apple's guidance at submission. |
-| Bold Text | Partially | Standard controls use the system font and follow the setting. The tuner's own Manrope text does not. |
+| Bold Text | Implemented, verify | All text uses the system font, which follows the setting. |
 | Button Shapes, Reduce Transparency | Not yet verified | Controls have visible outlines or fills; no transparency apart from the decorative band. |
 
 Nutrition Labels may be claimed only for rows that are Supports after the 4a manual run.
@@ -133,7 +133,7 @@ Clause numbers follow v3.2.1; verify against the standard text before publishing
 | 9, 10 Web, non-web documents | | N/A / see 12.1 | Not a web product. |
 | 11.1–11.4 Software perceivable/operable/understandable/robust | Via WCAG A/AA | See table above | |
 | 11.5 Interoperability with assistive technology | Uses platform accessibility API | Implemented, verify | Custom controls need verification (4a-8). |
-| 11.6–11.7 Documented features; user preferences | Honour platform preferences | Partially | Dynamic Type, Reduce Motion honoured; Increase Contrast, Bold Text not. |
+| 11.6–11.7 Documented features; user preferences | Honour platform preferences | Partially | Dynamic Type, Bold Text, Reduce Motion and Increase Contrast honoured in code; not verified on a device. |
 | 12.1 Product documentation | Accessible docs | Supports | Markdown in the repository; the statement below. |
 | 12.2 Support services | Accessible support channel | **Open** | Needs a published feedback channel (4a-9). |
 
@@ -168,7 +168,7 @@ Collected during milestone 4a; none can be done from the code alone.
 2. **UI audit tests fail.** First run 28 Dec 2026 (iOS 27.0 simulator): 95 findings with the standard controls, against 118 for the earlier custom design. They are: 73 "Dynamic Type font sizes are partially unsupported", 18 "Text clipped" and 4 "Potentially inaccessible text". Triage and fix, or record why each is a false positive. Run with `xcodebuild test -scheme GuitarTuner -destination 'platform=iOS Simulator,name=<device>'`.
 3. **Daily VoiceOver user** to tune all six strings (the 4a gate); ideally also a Deaf or hard-of-hearing musician. Check the haptic direction pulses feel distinct and whether VoiceOver speech disturbs detection.
 4. **Visual approval** of the darker meter ticks and the new `offPitchGraphic` needle colour (with a designer), and of the landscape layout.
-5. **Bold Text:** decide how to support it with Manrope (bundle a heavier weight and switch on `legibilityWeight`, or accept the gap and do not claim it).
+5. **Bold Text:** check on a device that all text follows the setting (system font since 29 Dec 2026).
 6. **Public feedback channel** (issue tracker link and contact) for the statement and EN 301 549 clause 12.2, once the repository is public.
 7. **Nutrition Labels:** after item 1, declare only the verified features in App Store Connect; decide how to declare Captions and Audio Descriptions (no media).
 8. **Check the live texts:** current EN 301 549 version and clause numbers, and Apple's Nutrition Label criteria, then note the date here.

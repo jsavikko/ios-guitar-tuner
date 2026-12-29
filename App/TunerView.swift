@@ -8,6 +8,7 @@ struct TunerView: View {
     let engine: TunerEngine
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @ScaledMetric(relativeTo: .largeTitle) private var noteSize: CGFloat = 120
     /// The note's line box carries air above and below the glyph; the trim scales with the note so it stays right at large sizes.
     @ScaledMetric(relativeTo: .largeTitle) private var noteTrim: CGFloat = 1
 
@@ -78,13 +79,13 @@ struct TunerView: View {
                 statusLabel(d.state)
                 HStack(alignment: .top, spacing: 2) {
                     Text(Note.names[d.targetNote.pitchClass])
-                        .font(TunerFont.noteDisplay).tracking(-2.4)
+                        .font(.system(size: noteSize, weight: .medium))
                         .lineLimit(1).minimumScaleFactor(0.5)
                     Text(String(d.targetNote.octave))
                         .font(TunerFont.octave).foregroundStyle(Color.tunerTextSecondary).padding(.top, 14 * noteTrim)
                 }
-                // Manrope's 120 pt line box carries ~20 pt of air above and below the glyph; trim it to match the design's gaps.
-                .padding(.top, -24 * noteTrim).padding(.bottom, -20 * noteTrim)
+                // The 120 pt line box carries air above and below the glyph; trim it to match the design's gaps.
+                .padding(.top, -14 * noteTrim).padding(.bottom, -10 * noteTrim)
                 .opacity(d.state == .noSignal ? 0.35 : 1)
                 // With no microphone there is nothing to measure; leave room for the explanation instead.
                 if engine.captureIssue == nil {
@@ -185,7 +186,7 @@ struct TunerView: View {
         return Button { engine.tapString(index, for: page.id) } label: {
             VStack(spacing: 4) {
                 Text(note.description).font(TunerFont.stringNote)
-                Text("\(number)").font(TunerFont.stringNumber).tracking(0.33)
+                Text("\(number)").font(TunerFont.stringNumber)
                 RoundedRectangle(cornerRadius: 2).fill(tuned ? Color.tunerInTuneText : .clear).frame(width: 16, height: 3)
             }
             .frame(maxWidth: .infinity).frame(minHeight: 64)

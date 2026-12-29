@@ -40,7 +40,6 @@ struct MeterView: View {
                 scale(["−50", "+50"])
             }
             .font(TunerFont.meterLabel)
-            .tracking(0.36)
             .foregroundStyle(Color.tunerTextSecondary)
             .accessibilityHidden(true)
         }

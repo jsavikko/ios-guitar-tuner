@@ -17,28 +17,17 @@ extension Color {
     static let tunerInTuneBand = Color("tunerInTuneBand")
 }
 
+/// System text styles for the tuner's own content, so Dynamic Type and Bold Text work as in the standard controls.
+/// The 120 pt note has no text style; it scales through `@ScaledMetric` in `TunerView`.
 enum TunerFont {
-    /// Manrope when bundled and registered; SwiftUI falls back to the system font if the TTFs are missing.
-    static func manrope(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle? = .body) -> Font {
-        let name: String
-        switch weight {
-        case .bold: name = "Manrope-Bold"
-        case .medium: name = "Manrope-Medium"
-        default: name = "Manrope-Regular"
-        }
-        if let style { return .custom(name, size: size, relativeTo: style) }
-        return .custom(name, fixedSize: size)
-    }
-
-    static let noteDisplay = manrope(120, .medium, relativeTo: .largeTitle)
-    static let octave = manrope(32, .medium, relativeTo: .title)
-    static let centsValue = manrope(20, .bold, relativeTo: .title3)
-    static let freqLine = manrope(15, .regular, relativeTo: .subheadline)
-    static let hint = manrope(14, .regular, relativeTo: .footnote)
-    static let meterLabel = manrope(12, .bold, relativeTo: .caption2)
-    static let stringNote = manrope(18, .bold, relativeTo: .headline)
-    static let stringNumber = manrope(11, .bold, relativeTo: .caption2)
-    static let chip = manrope(13, .regular, relativeTo: .footnote)
+    static let octave = Font.largeTitle.weight(.medium)
+    static let centsValue = Font.title3.bold()
+    static let freqLine = Font.subheadline
+    static let hint = Font.subheadline
+    static let meterLabel = Font.caption.bold()
+    static let stringNote = Font.headline.weight(.bold)
+    static let stringNumber = Font.caption2.bold()
+    static let chip = Font.footnote
 }
 
 enum Metrics {
