@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - before starting the next milestone, review the task list. Update it if needed. Also, if milestones need to be modified (added, changed, removed, re-ordered), do that and notify about it.
 - Commit after each self-contained piece of work, with a clear message (e.g. "Add MPM pitch detector with sine-wave tests").
 - Run the unit tests before every commit and don't commit failing code.
+  - Exception: skip the tests for docs-only commits (only Markdown files or files under `docs/` changed).
 - Don't push to any remote unless asked
 - Accessibility is part of done for every milestone: follow "Accessibility and compliance" in docs/PLAN.md (WCAG 2.2 AA via WCAG2ICT, EN 301 549, Apple HIG and Nutrition Labels). New UI needs labels/values/traits, Dynamic Type, 44 pt targets (system-sized standard controls excepted), no colour-only state, Reduce Motion handling, and a row in docs/ACCESSIBILITY.md once it exists.
 
