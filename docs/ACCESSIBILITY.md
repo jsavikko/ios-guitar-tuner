@@ -165,9 +165,9 @@ Guitar Tuner aims to meet WCAG 2.2 Level AA and EN 301 549 for non-web software 
 Collected during milestone 4a; none can be done from the code alone.
 
 1. **On-device test run** (manual script above) with VoiceOver, Voice Control, Switch Control, Full Keyboard Access, AX5 text, Increase Contrast, Differentiate Without Color, Reduce Motion, landscape. Record results here.
-2. **UI audit tests fail.** 95 findings on the iOS 27.0 simulator (triaged 31 Dec 2026; the test now prints an `AUDIT|` line per finding with the element, when the audit gives one).
+2. **UI audit tests fail.** 81 findings on the iOS 27.0 simulator (triaged 31 Dec 2026, rerun after the move to system colours; the test now prints an `AUDIT|` line per finding with the element, when the audit gives one).
    - 73 "Dynamic Type font sizes are partially unsupported": treated as false positives. They include standard controls; the tuner text above the fold grew when the size was changed with the app running, and the other screens scale when launched at AX5.
-   - 18 "Text clipped": 14 on the tuner page at AX5, no element named, nothing clipped in scrolled screenshots; 2 on the Settings A4 footer, which shows in full; 2 on My instruments at default size, no element named (not explained).
+   - 4 "Text clipped": 2 on the Settings A4 footer, which shows in full; 2 on My instruments at default size, no element named (not explained).
    - 4 "Potentially inaccessible text" on Settings: no element named (not explained; check with VoiceOver on a device).
    - Found by screenshots at AX5, not by the audit, and fixed: quick-add buttons ran off the Add page; instrument names broke mid-word in My instruments.
    Run with `xcodebuild test -scheme GuitarTuner -destination 'platform=iOS Simulator,name=<device>'`.

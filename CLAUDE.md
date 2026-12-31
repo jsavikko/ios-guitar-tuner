@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Commit after each self-contained piece of work, with a clear message (e.g. "Add MPM pitch detector with sine-wave tests").
 - Run the unit tests before every commit and don't commit failing code.
   - `swift test` does not compile the app: for changes in `App/`, `UITests/` or `project.yml`, also run the app build (see Commands).
-  - For UI changes, also run the UI audit. It currently fails with 95 findings (`docs/ACCESSIBILITY.md`), so the bar is no new findings.
+  - For UI changes, also run the UI audit. It currently fails with 81 findings (`docs/ACCESSIBILITY.md`), so the bar is no new findings.
   - Exception: skip the tests for docs-only commits (only Markdown files or files under `docs/` changed).
 - Don't push to any remote unless asked.
 - Accessibility is part of done for every milestone: follow "Accessibility and compliance" in docs/PLAN.md (WCAG 2.2 AA via WCAG2ICT, EN 301 549, Apple HIG and Nutrition Labels). New UI needs labels/values/traits, Dynamic Type, 44 pt targets (system-sized standard controls excepted), no colour-only state, Reduce Motion handling, and a row in docs/ACCESSIBILITY.md.
