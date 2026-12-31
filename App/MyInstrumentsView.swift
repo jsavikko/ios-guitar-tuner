@@ -5,6 +5,7 @@ import TunerCore
 struct MyInstrumentsView: View {
     let store: InstrumentStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showLibrary = false
 
     var body: some View {
@@ -61,9 +62,13 @@ struct MyInstrumentsView: View {
         let index = pages.firstIndex(of: page) ?? 0
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline) {
+                // At accessibility sizes the letters go under the name, so neither breaks mid-word.
+                let title = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+                title {
                     Text(page.name).font(.headline)
-                    Spacer()
+                    if !typeSize.isAccessibilitySize { Spacer() }
                     Text(page.tuning.letters).font(.caption).foregroundStyle(Color.tunerTextSecondary)
                 }
                 Text(page.instruments.map(\.shortName).joined(separator: ", "))

@@ -185,6 +185,8 @@ Initial library (A4 = 440 Hz):
 
 ---
 
+At accessibility text sizes the tuning letters move under the page name. Chips and quick-add buttons wider than the screen wrap their label.
+
 ## 3. Behavior rules
 
 - **In tune** = |cents| ≤ 3. Flat = cents < −3. Sharp = cents > +3.

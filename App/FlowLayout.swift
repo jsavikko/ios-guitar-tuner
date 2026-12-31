@@ -16,7 +16,7 @@ struct FlowLayout: Layout {
         for row in rows(in: bounds.width, subviews: subviews) {
             var x = alignment == .center ? bounds.minX + (bounds.width - row.width) / 2 : bounds.minX
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = size(of: subviews[index], maxWidth: bounds.width)
                 subviews[index].place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2), proposal: ProposedViewSize(size))
                 x += size.width + spacing
             }
@@ -24,12 +24,19 @@ struct FlowLayout: Layout {
         }
     }
 
+    /// A subview wider than the whole row (large text) is offered the row width, so it wraps instead of running off screen.
+    private func size(of subview: LayoutSubview, maxWidth: CGFloat) -> CGSize {
+        let ideal = subview.sizeThatFits(.unspecified)
+        guard ideal.width > maxWidth else { return ideal }
+        return subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+    }
+
     private struct Row { var indices: [Int] = []; var width: CGFloat = 0; var height: CGFloat = 0 }
 
     private func rows(in maxWidth: CGFloat, subviews: Subviews) -> [Row] {
         var rows = [Row()]
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            let size = size(of: subviews[index], maxWidth: maxWidth)
             let needed = rows[rows.count - 1].indices.isEmpty ? size.width : rows[rows.count - 1].width + spacing + size.width
             if needed > maxWidth, !rows[rows.count - 1].indices.isEmpty { rows.append(Row()) }
             var row = rows.removeLast()
