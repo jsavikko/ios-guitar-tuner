@@ -4,7 +4,7 @@ Status after milestone 4. Items marked **You** need your Apple Developer account
 
 ## Before the first TestFlight build
 
-- [ ] **You:** pick the final app name and bundle id. Today: display name "Guitar Tuner", `com.futurice.guitartuner` (`project.yml`). Check the name is free in App Store Connect.
+- [ ] **You:** pick the final app name and bundle id. Today: display name "Guitar Tuner", the placeholder `com.example.guitartuner` (`project.yml`). Check the name is free in App Store Connect.
 - [ ] **You:** set the signing team (`DEVELOPMENT_TEAM` in `project.yml`, or in Xcode after `xcodegen generate`) and create the app record in App Store Connect.
 - [ ] **You:** replace the placeholder icon. `tools/make_icon.swift` generates a 1024 px meter motif; hand a final 1024×1024 PNG to `App/Assets.xcassets/AppIcon.appiconset/AppIcon.png`.
 - [ ] **You:** run the device checks that gate milestones 1 and 2 (real pluck recordings per string, on-device tuning, audible reference tone, haptic on entering tune).
