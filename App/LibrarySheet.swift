@@ -56,7 +56,7 @@ struct LibrarySheet: View {
                 Text(instrument.tuning.strings.map(\.description).joined(separator: " "))
                     .font(.footnote).foregroundStyle(Color.tunerTextSecondary)
                 Text(note.text).font(.footnote)
-                    .foregroundStyle(isShared(note) ? Color.tunerInTuneText : Color.tunerTextSecondary)
+                    .foregroundStyle(isShared(note) ? Color.tunerInTune : Color.tunerTextSecondary)
             }
             Spacer(minLength: 8)
             Button(added ? "Added" : "Add") {

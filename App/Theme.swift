@@ -1,19 +1,18 @@
 import SwiftUI
+import UIKit
 
-// Tokens from docs/DESIGN.md §1, with light and dark variants in Assets.xcassets (dark mapping: DESIGN.md §5, adjusted
-// where a contrast check failed). `tunerInTuneText` is the green to use for text, lighter than the fill in dark mode.
+// Tokens from docs/DESIGN.md §1. Neutrals are Apple's semantic colours, so they follow dark mode, sheets and Increase
+// Contrast by themselves. Green, orange and grey text are in Assets.xcassets: the plain system ones are too faint in light
+// mode. Run tools/check_contrast.py after changing any of them.
 extension Color {
-    static let tunerBackground = Color("tunerBackground")
-    static let tunerInk = Color("tunerInk")
+    static let tunerBackground = Color(uiColor: .systemBackground)
+    static let tunerInk = Color(uiColor: .label)
+    static let tunerSurface = Color(uiColor: .systemGray5)
+    static let tunerTickMinor = Color(uiColor: .systemGray)
     static let tunerInTune = Color("tunerInTune")
-    /// Needle, head and status icon for flat/sharp; reaches 3:1 on the light background.
+    /// Needle, head and status icon for flat/sharp.
     static let tunerOffPitchGraphic = Color("tunerOffPitchGraphic")
-    static let tunerInTuneText = Color("tunerInTuneText")
-    static let tunerSurface = Color("tunerSurface")
-    static let tunerTickMinor = Color("tunerTickMinor")
     static let tunerTextSecondary = Color("tunerTextSecondary")
-    static let tunerTextTertiary = Color("tunerTextTertiary")
-    static let tunerInactive = Color("tunerInactive")
     static let tunerInTuneBand = Color("tunerInTuneBand")
 }
 

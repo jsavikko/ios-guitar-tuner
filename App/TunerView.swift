@@ -141,7 +141,7 @@ struct TunerView: View {
         let inTune = state == .inTune
         return Label {
             Text(TunerText.status(state) ?? "In tune")
-                .foregroundStyle(inTune ? Color.tunerInTuneText : Color.tunerInk)
+                .foregroundStyle(inTune ? Color.tunerInTune : Color.tunerInk)
         } icon: {
             // Flat: tune up; sharp: tune down.
             Image(systemName: inTune ? "checkmark.circle.fill" : state == .flat ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
@@ -187,7 +187,7 @@ struct TunerView: View {
             VStack(spacing: 4) {
                 Text(note.description).font(TunerFont.stringNote)
                 Text("\(number)").font(TunerFont.stringNumber)
-                RoundedRectangle(cornerRadius: 2).fill(tuned ? Color.tunerInTuneText : .clear).frame(width: 16, height: 3)
+                RoundedRectangle(cornerRadius: 2).fill(tuned ? Color.tunerInTune : .clear).frame(width: 16, height: 3)
             }
             .frame(maxWidth: .infinity).frame(minHeight: 64)
             .foregroundStyle(selected ? Color.tunerBackground : Color.tunerInk)

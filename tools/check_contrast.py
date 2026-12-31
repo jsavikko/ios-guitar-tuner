@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reads the colour sets in App/Assets.xcassets and checks WCAG 2.x contrast for every pairing the UI uses, in four
+"""Reads the colour sets in App/Assets.xcassets, plus the Apple system colours the app uses (values below), and checks WCAG 2.x contrast for every pairing the UI uses, in four
 appearances: light, dark, and both with Increase Contrast. Text needs 4.5:1 (1.4.3), meaningful graphics 3:1 (1.4.11).
 No exceptions: any miss fails (exit 1). Alpha colours are composited over the background they sit on."""
 import json, pathlib, sys
@@ -7,7 +7,20 @@ import json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "App/Assets.xcassets"
 MODES = ("light", "dark", "light-hc", "dark-hc")
 
+# Apple semantic colours as resolved on the iOS 27 simulator, in MODES order. "sheet" and "row" are what sheets and lists
+# put behind text: the grouped background and the list row.
+SYSTEM = {
+    "tunerBackground": ("FFFFFF", "000000", "FFFFFF", "000000"),   # systemBackground
+    "tunerInk": ("000000", "FFFFFF", "000000", "FFFFFF"),          # label
+    "tunerSurface": ("E5E5EA", "2C2C2E", "D8D8DC", "363638"),      # systemGray5
+    "systemGray": ("8E8E93", "8E8E93", "6C6C70", "AEAEB2"),        # meter ticks, inactive page dots
+    "sheet": ("F2F2F7", "1C1C1E", "EBEBF0", "242426"),
+    "row": ("FFFFFF", "2C2C2E", "FFFFFF", "363638"),
+}
+
 def load(name):
+    if name in SYSTEM:
+        return {mode: (tuple(bytes.fromhex(h)), 1.0) for mode, h in zip(MODES, SYSTEM[name])}
     out = {}
     for c in json.load((ROOT / f"{name}.colorset/Contents.json").open())["colors"]:
         values = {a["value"] for a in c.get("appearances", [])}
@@ -38,16 +51,14 @@ TEXT, GRAPHIC = 4.5, 3
 # (foreground, background, minimum)
 CHECKS = [
     ("tunerInk", "tunerBackground", TEXT), ("tunerInk", "tunerSurface", TEXT),
-    ("tunerTextSecondary", "tunerBackground", TEXT), ("tunerTextSecondary", "tunerSurface", TEXT),
-    ("tunerTextTertiary", "tunerSurface", TEXT), ("tunerInTuneText", "tunerBackground", TEXT),
-    ("tunerInTune", "tunerBackground", GRAPHIC), ("tunerInTuneText", "tunerBackground", GRAPHIC),
+    ("tunerTextSecondary", "tunerBackground", TEXT), ("tunerTextSecondary", "sheet", TEXT), ("tunerTextSecondary", "row", TEXT),
+    ("tunerInTune", "tunerBackground", TEXT),               # "In tune" label
     ("tunerOffPitchGraphic", "tunerBackground", GRAPHIC),   # needle and head
-    ("tunerTickMinor", "tunerBackground", GRAPHIC),         # meter ticks
-    ("tunerInactive", "tunerBackground", GRAPHIC),          # page dots
+    ("systemGray", "tunerBackground", GRAPHIC),             # meter ticks, page dots
     ("tunerInk", "tunerBackground", GRAPHIC),               # control outlines, centre tick
 ]
 # Pairings over the ±3 cent band: the needle and the centre tick. Minor ticks (every 5 cents) never sit inside it.
-BAND = [("tunerOffPitchGraphic", GRAPHIC), ("tunerInTuneText", GRAPHIC), ("tunerInk", GRAPHIC)]
+BAND = [("tunerOffPitchGraphic", GRAPHIC), ("tunerInTune", GRAPHIC), ("tunerInk", GRAPHIC)]
 
 failed = False
 for mode in MODES:

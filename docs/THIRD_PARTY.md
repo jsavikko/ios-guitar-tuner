@@ -25,4 +25,4 @@ AVFoundation, Accelerate, SwiftUI, SwiftData, Observation, UIKit, Foundation, os
 
 ## Brand note
 
-`docs/DESIGN.md` uses "Futurice Green" and Futurice's palette names. Before publishing the repository, check that Futurice permits the name and colour use, and who holds copyright in the code (see `docs/RELEASE.md`).
+The app uses Apple's system colours and its own accessible shades of them. The Futurice palette used before 31 Dec 2026 is still in earlier commits; before publishing the repository, check that Futurice permits that, and who holds copyright in the code (see `docs/RELEASE.md`).

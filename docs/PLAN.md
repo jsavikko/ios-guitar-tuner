@@ -55,7 +55,7 @@ Ways to switch between instruments, beyond swiping:
 - **Home Screen widget and Shortcuts/App Intents**, e.g. "Tune my guitalele" opens straight to that page.
 - **Haptics** on reaching in-tune, so the phone can sit on a knee while tuning.
 
-Visual direction: light Off-white surface with Anthracite text, Futurice Green for in tune and Orange for flat or sharp. The needle colour, its position and the text label all carry the state, so it never relies on colour alone. A dark theme follows the system setting.
+Visual direction: Apple's system background and label colours, green for in tune and orange for flat or sharp (Dec 2026; replaced the earlier brand palette). The needle colour, its position and the text label all carry the state, so it never relies on colour alone. A dark theme follows the system setting.
 
 ## Technical architecture
 

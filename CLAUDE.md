@@ -46,7 +46,7 @@ Signing and bundle id:
 
 - UI uses standard Apple controls with system font and `ink` tint (DESIGN.md §1); custom only for the note display, meter, string buttons and instrument chips.
 - Native Swift + SwiftUI, iOS 17+ (iOS 18 is an open question). No third-party dependencies in the audio path; pitch detection is written in-house on AVAudioEngine + Accelerate (`vDSP`).
-- Font: system font with system text styles (DESIGN.md §1); no bundled fonts. Colors live in the asset catalog.
+- Font: system font with system text styles (DESIGN.md §1); no bundled fonts. Colors: Apple's semantic colours for neutrals (`Theme.swift`); accessible green, orange and grey text in the asset catalog.
 
 ## Architecture
 

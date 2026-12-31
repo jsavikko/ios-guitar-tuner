@@ -75,8 +75,8 @@ struct PageControl: UIViewRepresentable {
             control.setIndicatorImage(page == names.count - 1 ? UIImage(systemName: "plus") : nil, forPage: page)
         }
         control.currentPage = selection
-        control.pageIndicatorTintColor = UIColor(named: "tunerInactive")
-        control.currentPageIndicatorTintColor = UIColor(named: "tunerInk")
+        control.pageIndicatorTintColor = UIColor.systemGray
+        control.currentPageIndicatorTintColor = UIColor.label
         control.accessibilityLabel = names.indices.contains(selection) ? names[selection] : nil
     }
 

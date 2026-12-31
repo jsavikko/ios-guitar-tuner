@@ -10,18 +10,18 @@ Measurements are in points (pt) for a 390 × 844 pt iPhone screen. Respect safe 
 
 ### Colors
 
-| Token | Hex | Use |
+Neutrals are Apple's semantic colours; they follow dark mode, sheets and Increase Contrast by themselves. Green, orange and grey text are custom (asset catalog), because `systemGreen` (2.2:1), `systemOrange` (2.3:1) and `secondaryLabel` (3.4:1) are too faint on a light background.
+
+| Token | Value | Use |
 | --- | --- | --- |
-| `background` | `#FDFCFD` | Screen background (Off-white) |
-| `ink` | `#0F0F0F` | Primary text, borders, selected fills (Anthracite) |
-| `inTune` | `#007A5E` | In-tune state, positive notes, toggle on (Green) |
-| `surface` | `#E1DCD7` | Chips, cards, "Added" buttons (Cream) |
-| `tickMinor` | `#857B72` | Meter ticks, sheet grabber (Stone, darkened from `#C4B8AB` to reach 3:1, Nov 2026) |
-| `offPitchGraphic` | `#E04E26` | Needle and head for flat / sharp (darker Orange); also the flat / sharp status icon |
-| `textSecondary` | `#505A5F` | Secondary text, hints, captions |
-| `textTertiary` | `#3F474B` | Small labels on Cream cards |
-| `inactive` | `#767676` | Inactive page dots, toggle off, dashed borders |
-| `inTuneBand` | `#007A5E` at 14% opacity | ±3 cent zone behind the meter |
+| `background` | `systemBackground` | Screen background |
+| `ink` | `label` | Primary text, borders, selected fills, tint |
+| `surface` | `systemGray5` | Instrument chips |
+| `tickMinor` | `systemGray` | Meter ticks; `systemGray` is also the inactive page dot |
+| `inTune` | custom green, §5 | In-tune state, needle, positive notes, toggle on |
+| `offPitchGraphic` | custom orange, §5 | Needle and head for flat / sharp; also the flat / sharp status icon |
+| `textSecondary` | custom grey, §5 | Secondary text, hints, captions |
+| `inTuneBand` | `inTune` with opacity, §5 | ±3 cent zone behind the meter |
 
 Text on fills: `background` text on `ink`; `ink` text on `surface`.
 
@@ -99,7 +99,7 @@ Top to bottom:
 2. **Instrument chips** (centered, wrapping, gap 8): one per instrument on this page. Height at least 28 (grows with text size), horizontal padding 12, vertical 4, fully round, `surface` fill, 13 pt regular. Example: "Classical (nylon)", "Steel-string", "Electric".
 3. **Reading area** (fills remaining height, centered, gap 14):
    - **Status**: a `Label` in headline style with a filled icon. The icon and text are always both shown.
-     - In tune: `checkmark.circle.fill` in `inTune`, "In tune" in `inTuneText`.
+     - In tune: `checkmark.circle.fill` in `inTune`, "In tune" in `inTune`.
      - Flat: `arrow.up.circle.fill` in `offPitchGraphic`, "Flat" in `ink`.
      - Sharp: `arrow.down.circle.fill` in `offPitchGraphic`, "Sharp" in `ink`.
    - **Note**: note letter in the note size, octave digit in the octave style (`textSecondary`), top-aligned, digit offset 14 down.
@@ -129,7 +129,7 @@ Top to bottom:
 6. **Mode hint** (13 pt, `textSecondary`, centered)
    - Auto: "Auto picks the string closest to what you play."
    - Manual: "Locked to the selected string. Tap another to switch."
-7. **Page indicator**: a `UIPageControl`, one dot per tuner page, with a `plus` as the image of the last (Add) page. Current dot `ink`, others `inactive`. Tapping or adjusting it changes the page.
+7. **Page indicator**: a `UIPageControl`, one dot per tuner page, with a `plus` as the image of the last (Add) page. Current dot `ink`, others `systemGray`. Tapping or adjusting it changes the page.
 
 ### 2.2 Add instrument page (last pager page)
 
@@ -237,21 +237,15 @@ The tuning menu (alternate tunings, milestone 5) and the "Follow what I play" to
 
 Status: confirmed. Contrast fixed in milestone 4a (see below).
 
-Follows the system setting. Colors live in `App/Assets.xcassets` with light and dark variants; run `python3 tools/check_contrast.py` after changing any of them.
+Follows the system setting. The semantic colours in §1 need no values of their own. The custom colours live in `App/Assets.xcassets`; run `python3 tools/check_contrast.py` after changing any of them.
 
-| Token | Light | Dark | Note |
-| --- | --- | --- | --- |
-| `background` | `#FDFCFD` | `#0F0F0F` | |
-| `ink` | `#0F0F0F` | `#FDFCFD` | selected fills swap with it |
-| `surface` | `#E1DCD7` | `#2A2826` | |
-| `tickMinor` | `#C4B8AB` | `#766D64` | proposed `#5C554E` was 2.6:1; 3:1 needed |
-| `textSecondary` | `#505A5F` | `#A7AEB2` | |
-| `textTertiary` | `#3F474B` | `#C3C9CC` | |
-| `inactive` | `#767676` | `#8E8E8E` | |
-| `inTune` | `#007A5E` | `#007A5E` | status icon, toggle |
-| `inTuneText` | `#007A5E` | `#34C79F` | green text, needle, tuned marker; `inTune` is only 3.6:1 on dark |
-| `inTuneBand` | `inTune` 14% | `inTune` 40% | ±3 cent zone; 14% is invisible on dark |
+| Token | Light | Dark | Light, Increase Contrast | Dark, Increase Contrast |
+| --- | --- | --- | --- | --- |
+| `inTune` | `#008932` | `#30D158` | `#006D27` | `#4AD968` |
+| `offPitchGraphic` | `#C55300` | `#FF9230` | `#A34500` | `#FFA056` |
+| `textSecondary` | `#636369` | `#98989F` | `#48484E` | `#AEAEB2` |
+| `inTuneBand` (`inTune` at) | 14% | 30% | 24% | 45% |
 
-No contrast exceptions remain (milestone 4a task 2). `tickMinor` is now `#857B72` (4.0:1). Every pairing is checked in four appearances (light, dark, and both with Increase Contrast) by `tools/check_contrast.py`, which fails the build on any miss.
+No contrast exceptions remain. Every pairing is checked in four appearances (light, dark, and both with Increase Contrast) by `tools/check_contrast.py`, which fails on any miss. The script holds the resolved values of the Apple colours, as measured on the iOS 27 simulator.
 
-Increase Contrast variants (asset catalog "High Contrast" slots; `tickMinor`, `offPitchGraphic`, `textSecondary`, `textTertiary`, `inactive`, `inTuneText`, `inTune` (light), `inTuneBand`) are darker in light and lighter in dark so each pairing gains margin. The ±3 cent band is a supplementary backdrop: the zone is also stated by the status label and the cents text, and the needle and centre tick over it are checked at 3:1.
+The ±3 cent band is a supplementary backdrop: the zone is also stated by the status label and the cents text, and the needle and centre tick over it are checked at 3:1.

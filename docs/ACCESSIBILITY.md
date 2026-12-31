@@ -46,7 +46,7 @@ Read through WCAG2ICT: "web page" means the screen or view, and criteria about s
 | 1.4.4 Resize text | Implemented, verify | Note, octave and meter labels now scale (largeTitle, title, caption2 curves, shrink-to-fit on the note); layout allows up to AX5, with 3-per-row string buttons at accessibility sizes and a ScrollView fallback. |  |
 | 1.4.5 Images of text | N/A | No images of text. | |
 | 1.4.10 Reflow | Implemented, verify | Tuner, Add page and Settings fall back to scrolling; My instruments and the library already scroll. UI audit runs at AX5. |  |
-| 1.4.11 Non-text contrast | Supports | Ticks `#857B72` 4.0:1 and needle `offPitchGraphic` 3.9:1 on light background; all graphics checked at 3:1 in four appearances by `tools/check_contrast.py`. The ±3 cent band is supplementary (also stated by label and cents text). Fixed in 4a task 2. | |
+| 1.4.11 Non-text contrast | Supports | Ticks `systemGray` 3.3:1, green needle 4.5:1 and orange needle 4.5:1 on light background; all graphics checked at 3:1 in four appearances by `tools/check_contrast.py`. The ±3 cent band is supplementary (also stated by label and cents text). Fixed in 4a task 2. | |
 | 1.4.12 Text spacing | N/A | Applies to markup text with user style overrides; not available in native views. | |
 | 1.4.13 Content on hover or focus | N/A | No hover or focus popups. | |
 

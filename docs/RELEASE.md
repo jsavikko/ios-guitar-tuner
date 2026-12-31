@@ -15,13 +15,12 @@ Verified here: Release build for the iOS device SDK compiles (unsigned); bundle 
 ## Open source
 
 - License: **MIT** (`LICENSE`, copyright 2026 Janne Savikko). Compatible with App Store distribution. If the copyright holder should be Futurice instead, change the name in `LICENSE`.
-- [ ] **You:** before making the repository public, check with Futurice who owns the code and whether the Futurice name and green may be used (see `docs/THIRD_PARTY.md`).
+- [ ] **You:** before making the repository public, check with Futurice who owns the code and whether the Futurice name (and the brand colours in earlier commits) may be used (see `docs/THIRD_PARTY.md`).
 - Third-party components: none bundled (see `docs/THIRD_PARTY.md`).
 
 ## Design TODOs
 
-- [x] Light-mode contrast fixed in milestone 4a task 2 (`tickMinor` darkened, new `offPitchGraphic` for the needle, Increase Contrast variants). **You:** look at the darker ticks on a device and approve with a designer; the Orange pill is unchanged.
-- Dark palette confirmed (Oct 2026).
+- [x] Colours are Apple system colours with accessible green, orange and grey (31 Dec 2026). **You:** check them on a device in light and dark.
 
 ## Accessibility (milestone 4a, blocks TestFlight)
 
